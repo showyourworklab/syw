@@ -1,72 +1,93 @@
 # Contributing
 
+This guide covers working on this repository. To use the components in your app, see the [README](./README.md).
+
 ## Project structure
 
-This is an NPM workspaces monorepo, managed with [Lerna](https://lerna.js.org/).
+This is an npm workspaces monorepo, managed with [Lerna](https://lerna.js.org/).
 
-## Get started
+| Folder | Package | Contents |
+|---|---|---|
+| `packages/react` | `syw-react` | React component and demo |
+| `packages/svelte` | `syw-svelte` | Svelte component and demo |
+| `packages/common` | `syw-common` | C2PA reading, translations, styles and trust lists shared by both components |
+| `packages/docs` | `syw-docs` | Documentation site, not published to npm |
 
-Install dependencies at the project root:
+## Set up
+
+Use the Node version in [.nvmrc](./.nvmrc), then install dependencies from the project root:
 
 ```bash
 npm install
 ```
 
-In this repo, `syw-common` is always used from its TypeScript source, by the dev servers, the docs and type-checking. Changes to `common` show up right away, with no build step. This works through a `syw-common-source` export condition that this repo opts into (`customConditions` in each `tsconfig.json`, `resolve.conditions` in each Vite config). Apps that install the packages from npm don't use it, so they get the compiled `dist`.
+## Develop
 
-Run a package locally:
+Run all commands from the project root.
+
+| Command | Starts |
+|---|---|
+| `npm run react:dev` | The React demo |
+| `npm run svelte:dev` | The Svelte demo |
+| `npm run docs:dev` | The documentation site |
+
+Changes to `common` show up in all of them right away, with no build step.
+
+### Guidelines
+
+- **Keep React and Svelte in step.** The two components have the same features, props and events, and matching component names. A change to one usually needs the same change in the other.
+- **Put shared code in `common`.** Helpers, constants, types, text, styles and more that aren't tied to a framework belong there.
+- **Keep server rendering working.** Modules must be safe to import in Node, so only use browser APIs after mount or behind a check.
+- **Update the README** when you change props, events or anything else that apps rely on.
+
+## Check your changes
 
 ```bash
-npm run react:dev
-npm run svelte:dev
-```
-
-## Building
-
-```bash
+npm run typecheck
 npm run build
 ```
 
-Builds `common`, `react` and `svelte` (library + demo for each) and `docs`, and populates the root `public/` folder used for the GitHub Pages deploy.
+`build` builds the libraries, their demos and the documentation site. It needs a network connection, because it also updates the bundled trust lists in `packages/common/trustlists/` from their sources. Build output (`dist/` and `public/`) isn't committed.
 
-Build output (`dist/`) isn't committed. Each package rebuilds its `dist` automatically before `npm publish` (`prepublishOnly`).
+Run the affected demos too, and check both an image and a video.
 
 ## Releasing
 
-> [!IMPORTANT]
-> Every package should be bumped and released in unison.
+For maintainers with publish access to the npm packages. All packages share one version and are released together.
 
-### 1. Install and rebuild
+### 1. Bump the version
+
+```bash
+npm run bump <version>
+```
+
+Updates the version of every package, and the dependency ranges between them.
+
+### 2. Install, build and check
 
 ```bash
 npm install
+npm run typecheck
 npm run build
 ```
 
-`build` also refreshes the bundled trust lists from their sources, so check `git status` for updated files under `packages/common/trustlists/`.
+Review `git status` before continuing, including any trust list updates.
 
-### 2. Bump the version
+### 3. Commit, tag and push
 
-```bash
-npm run bump <newversion>
-```
-
-Bumps `common`, `react`, `svelte`, and `docs` together, and automatically updates `react`/`svelte`'s `syw-common` dependency range (and `docs`'s `syw-svelte` range) to match, no manual editing needed.
-
-### 3. Commit and tag the release
-
-Describe the work in the commit message, and let the tag mark the version:
+Describe the changes in the commit message. Create the tag after the commit, so that it points to the released code:
 
 ```bash
-git add -A && git commit
-git tag v<newversion>
-git push && git push --tags
+git add -A
+git commit
+git tag v<version>
+git push
+git push origin v<version>
 ```
 
-### 4. Publish
+### 4. Publish to npm
 
-> [!IMPORTANT]
-> `common` must go first; `react` and `svelte` will fail if the updated `common` isn't in the registry yet
+Publish `common` first, because the other two depend on its new version:
 
 ```bash
 npm login
@@ -74,3 +95,23 @@ npm run common:release
 npm run react:release
 npm run svelte:release
 ```
+
+Each package rebuilds its `dist` before it's published.
+
+A version can only be published once. If a package fails to publish, fix the cause and continue from that package. If the fix changes code, release everything again under a new version so that the packages and the tag match.
+
+Check that all three packages report the new version:
+
+```bash
+npm view syw-common version
+npm view syw-react version
+npm view syw-svelte version
+```
+
+### 5. Deploy the documentation and demos
+
+```bash
+npm run docs:deploy
+```
+
+Deploys the `public/` folder built in step 2 to GitHub Pages.

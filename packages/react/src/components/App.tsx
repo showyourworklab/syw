@@ -9,6 +9,7 @@ import { useC2paContext } from '$src/context/c2pa'
 import { useUiContext } from '$src/context/ui'
 import { useDataContext } from '$src/context'
 import Figure from '$src/components/figure/Figure'
+import ErrorBoundary from '$src/components/shared/ErrorBoundary'
 import ProvenanceExpand from '$src/components/provenance/ProvenanceExpand'
 import ProvenanceModal from '$src/components/provenance/ProvenanceModal'
 import ProvenancePopover from '$src/components/provenance/ProvenancePopover'
@@ -77,7 +78,13 @@ function App({
 	// After the event handler effect so the handler is set on first load
 	useEffect(() => {
 		const type = getC2paEventType(dataRef.current)
-		if(type) eventHandler.current?.(type, null, dataRef.current)
+		if(!type) return
+		// An error thrown by the app's handler in an effect would unmount the whole component
+		try {
+			eventHandler.current?.(type, null, dataRef.current)
+		} catch (error) {
+			console.error(error)
+		}
 	}, [phase, eventHandler])
 
 	return (
@@ -87,12 +94,16 @@ function App({
 			{...props}
 		>
 			<Figure />
-			{variant === 'expand' ? <ProvenanceExpand /> : null}
-			{variant === 'modal' ? <ProvenanceModal /> : null}
-			{variant === 'popover' ? <ProvenancePopover /> : null}
-			{variant === 'drawer-left' ? <ProvenanceDrawer direction='left' /> : null}
-			{variant === 'drawer-right' ? <ProvenanceDrawer direction='right' /> : null}
-			{variant === 'drawer-bottom' ? <ProvenanceDrawer direction='bottom' /> : null}
+			<ErrorBoundary
+				resetKey={data.src}
+			>
+				{variant === 'expand' ? <ProvenanceExpand /> : null}
+				{variant === 'modal' ? <ProvenanceModal /> : null}
+				{variant === 'popover' ? <ProvenancePopover /> : null}
+				{variant === 'drawer-left' ? <ProvenanceDrawer direction='left' /> : null}
+				{variant === 'drawer-right' ? <ProvenanceDrawer direction='right' /> : null}
+				{variant === 'drawer-bottom' ? <ProvenanceDrawer direction='bottom' /> : null}
+			</ErrorBoundary>
 		</div>
 	)
 }

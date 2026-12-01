@@ -34,8 +34,36 @@ const unwrapSingleParagraph = (html: string): string => {
  */
 export const convertMarkupToSafeHtml = (content: string | null | undefined): string => {
 	if(!content) return ''
-	const html = unwrapSingleParagraph(marked.parse(content, { async: false }))
 	// Don't allow DOMPurify outside of the browser, return empty if serverside
-	if(typeof window === 'undefined') return ''
-	return DOMPurify.sanitize(html)
+	// Where it isn't supported it returns its input unsanitized, so return empty there too
+	if(typeof window === 'undefined' || !DOMPurify.isSupported) return ''
+	try {
+		return DOMPurify.sanitize(unwrapSingleParagraph(marked.parse(content, { async: false })))
+	} catch (error) {
+		console.error(error)
+		return ''
+	}
+}
+
+const TEXT_ENTITIES: Record<string, string> = { lt: '<', gt: '>', quot: '"', '#39': "'", nbsp: '\u00a0', amp: '&' }
+
+/**
+ * Converts markup (Markdown or HTML) to plain text, shown when safe HTML isn't available (server rendering, or a failed conversion)
+ * The result isn't sanitized, so only render it as text and never as HTML
+ * @function
+ * @param {string} content - Markdown or HTML content
+ * @return {string} - Plain text
+ */
+export const convertMarkupToText = (content: string | null | undefined): string => {
+	if(!content) return ''
+	try {
+		return marked.parse(content, { async: false })
+			.replace(/<(script|style)\b[\s\S]*?<\/\1\s*>|<!--[\s\S]*?-->/gi, '')
+			.replace(/<br\s*\/?>/gi, ' ')
+			.replace(/<\/?[a-z][^>]*>/gi, '')
+			.replace(/&(lt|gt|quot|#39|nbsp|amp);/g, (_match, entity: string) => TEXT_ENTITIES[entity])
+			.trim()
+	} catch {
+		return String(content)
+	}
 }

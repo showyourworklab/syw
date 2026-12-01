@@ -2,3 +2,8 @@
 .Syw-Video {
 	--media-border-radius: 0;
 }
+/* Video > Native */
+.Syw-VideoNative {
+	display: block;
+	width: 100%;
+}
