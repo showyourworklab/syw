@@ -36,15 +36,7 @@ Build output (`dist/`) isn't committed. Each package rebuilds its `dist` automat
 > [!IMPORTANT]
 > Every package should be bumped and released in unison.
 
-### 1. Bump the version
-
-```bash
-npm run bump <newversion>
-```
-
-Bumps `common`, `react`, `svelte`, and `docs` together, and automatically updates `react`/`svelte`'s `syw-common` dependency range (and `docs`'s `syw-svelte` range) to match, no manual editing needed.
-
-### 2. Install and rebuild
+### 1. Install and rebuild
 
 ```bash
 npm install
@@ -52,6 +44,14 @@ npm run build
 ```
 
 `build` also refreshes the bundled trust lists from their sources, so check `git status` for updated files under `packages/common/trustlists/`.
+
+### 2. Bump the version
+
+```bash
+npm run bump <newversion>
+```
+
+Bumps `common`, `react`, `svelte`, and `docs` together, and automatically updates `react`/`svelte`'s `syw-common` dependency range (and `docs`'s `syw-svelte` range) to match, no manual editing needed.
 
 ### 3. Commit and tag the release
 
