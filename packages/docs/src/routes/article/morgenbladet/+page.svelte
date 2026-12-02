@@ -74,7 +74,7 @@
 			<p id="lede">Ett år etter diktatoren Assads fall havner lik fra hevndrap og konflikter fortsatt på obdusent Sara Melhems bord. Kan det nye Syria overleve?</p>
 
 			<div id="credit">
-			<div>Skrivet av <strong>Magnus Falkehed</strong> | Bilder av <strong>Nora Savosnick</strong></div>
+			<div>Skrevet av <strong>Magnus Falkehed</strong> | Bilder av <strong>Nora Savosnick</strong></div>
 			</div>
 			<div id="meta">
 			<p>Publisert <strong>12.12.2025</strong></p>
