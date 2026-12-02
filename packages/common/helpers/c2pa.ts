@@ -229,7 +229,6 @@ export const getAssertionData = (data: C2paManifest | null | undefined, label: s
 
 /**
  * Checks if an assertion is attributed to the claim signer rather than gathered from elsewhere
- * Only assertions marked as created are, so C2PA 1.x assertions, which can't be marked, are always gathered
  * @function
  * @param assertion - Assertion of the manifest
  * @return Boolean

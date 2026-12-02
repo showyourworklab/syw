@@ -313,14 +313,22 @@ export const getAssertionTrust = (
 
 /**
  * Gets how far a manifest's actions can be trusted, which is the least trusted of its actions assertions
+ * C2PA 1.x claims can't mark assertions as created, but their actions are recorded by the signing app itself, so they're as trusted as the signer
  * @function
  * @param manifest - C2paManifest entry
  * @param signer - Trust key of the claim signer
  * @return Detail trust
  */
-export const getActionsTrust = (manifest: C2paManifest | null | undefined, signer: TrustKey | null | undefined): DetailTrust =>
-	getWeakestTrust(getAssertions(manifest, 'c2pa.actions', true).map(a => getAssertionTrust(a, signer)))
-		?? getAssertionTrust(null, signer)
+export const getActionsTrust = (manifest: C2paManifest | null | undefined, signer: TrustKey | null | undefined): DetailTrust => {
+	const assertions = getAssertions(manifest, 'c2pa.actions', true)
+	if(assertions.length && (manifest?.claim_version ?? 1) < 2) {
+		return getClaimTrust(signer)
+	} else {
+		return getWeakestTrust(
+			assertions.map(a => getAssertionTrust(a, signer))
+		) ?? getAssertionTrust(null, signer)
+	}
+}
 
 /////////////// Manifest Fields ///////////////
 
