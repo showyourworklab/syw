@@ -9,6 +9,7 @@
 		title,
 		titleIcon,
 		value,
+		prompt,
 		onToggle,
 		className,
 	}: ManifestDetailHeaderProps & { value?: string | Snippet | null } = $props()
@@ -54,6 +55,13 @@
 			{/if}
 		</span>
 	</span>
+	{#if prompt}
+		<span
+			class={classNames('ManifestDetailPrompt')}
+		>
+			{open ? prompt.hide : prompt.show}
+		</span>
+	{/if}
 	{#if onToggle}
 		<span
 			class={classNames('ManifestDetailToggleIcon')}

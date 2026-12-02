@@ -27,6 +27,7 @@ function ManifestDetailLocation({ manifest }: ManifestDetailLocationProps) {
 			open={mapOpen}
 			value={formatCoordinates(manifest.location.value)}
 			trust={manifest.location.trust}
+			prompt={{ show: getText('location', 'map', 'show'), hide: getText('location', 'map', 'hide') }}
 			onToggle={handleMapToggle}
 		>
 			{mapMounted ?

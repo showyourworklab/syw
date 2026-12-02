@@ -19,6 +19,7 @@
 		title={getText($locale, 'actions')}
 		titleIcon="actions"
 		trust={manifest.actions?.trust}
+		prompt={{ show: getText($locale, 'actions', 'list', 'show'), hide: getText($locale, 'actions', 'list', 'hide') }}
 		className={classNames('ManifestDetailActions')}
 		value={getText($locale, 'actions', actionsIncludeAi ? 'ai' : 'human')}
 	>

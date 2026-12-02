@@ -12,6 +12,7 @@ function ManifestDetail({
 	titleIcon,
 	value,
 	trust,
+	prompt,
 	onToggle,
 	className,
 	children
@@ -45,6 +46,7 @@ function ManifestDetail({
 					title={title}
 					titleIcon={titleIcon}
 					value={value}
+					prompt={isToggleable ? prompt : null}
 					onToggle={isToggleable ? handleToggle : undefined}
 				/>
 			: null}

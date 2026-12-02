@@ -23,6 +23,8 @@ export interface ManifestDetailProps extends ComponentProps {
 	value?: any
 	// How far the value can be trusted, stated below the children when open
 	trust?: DetailTrust | null
+	// Tells people what toggling does, shown below the value
+	prompt?: { show?: string | null, hide?: string | null } | null
 	// Called on toggle, alongside open to control it from outside, makes a titled detail toggleable
 	onToggle?: () => void
 }
@@ -124,7 +126,7 @@ export interface ManifestDetailActionsProps extends ComponentProps {
 	manifest: Manifest
 }
 
-export interface ManifestDetailHeaderProps extends Pick<ManifestDetailProps, 'open' | 'title' | 'titleIcon' | 'value' | 'onToggle'>, ComponentProps {}
+export interface ManifestDetailHeaderProps extends Pick<ManifestDetailProps, 'open' | 'title' | 'titleIcon' | 'value' | 'prompt' | 'onToggle'>, ComponentProps {}
 
 export interface ManifestDetailNoteProps extends ComponentProps {
 	icon: IconType

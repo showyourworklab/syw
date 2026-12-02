@@ -28,6 +28,7 @@
 		open={mapOpen}
 		value={formatCoordinates(manifest.location.value)}
 		trust={manifest.location.trust}
+		prompt={{ show: getText($locale, 'location', 'map', 'show'), hide: getText($locale, 'location', 'map', 'hide') }}
 		onToggle={handleMapToggle}
 	>
 		{#if mapMounted}

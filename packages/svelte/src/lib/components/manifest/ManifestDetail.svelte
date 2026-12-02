@@ -13,6 +13,7 @@
 		titleIcon,
 		value,
 		trust,
+		prompt,
 		onToggle,
 		className,
 		children
@@ -48,6 +49,7 @@
 			title={title}
 			titleIcon={titleIcon}
 			value={value}
+			prompt={isToggleable ? prompt : null}
 			onToggle={isToggleable ? handleToggle : undefined}
 		/>
 	{/if}

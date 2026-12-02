@@ -7,6 +7,7 @@ function ManifestDetailHeader({
 	title,
 	titleIcon,
 	value,
+	prompt,
 	onToggle,
 	className,
 }: ManifestDetailHeaderProps) {
@@ -45,6 +46,13 @@ function ManifestDetailHeader({
 					{value}
 				</span>
 			</span>
+			{prompt ?
+				<span
+					className={classNames('ManifestDetailPrompt')}
+				>
+					{open ? prompt.hide : prompt.show}
+				</span>
+			: null}
 			{onToggle ?
 				<span
 					className={classNames('ManifestDetailToggleIcon')}

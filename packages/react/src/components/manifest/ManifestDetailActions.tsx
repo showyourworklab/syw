@@ -18,6 +18,7 @@ function ManifestDetailActions({ manifest }: ManifestDetailActionsProps) {
 			title={getText('actions')}
 			titleIcon="actions"
 			trust={manifest.actions?.trust}
+			prompt={{ show: getText('actions', 'list', 'show'), hide: getText('actions', 'list', 'hide') }}
 			className={classNames('ManifestDetailActions')}
 			value={getText('actions', actionsIncludeAi ? 'ai' : 'human')}
 		>
