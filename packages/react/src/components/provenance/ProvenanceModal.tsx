@@ -8,7 +8,6 @@ const ProvenanceModal = () => {
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
-		closeExplainer
 	} = useUiContext()
 	const { getText } = useI18nContext()
 	const { mediaType } = useDataContext()
@@ -18,7 +17,6 @@ const ProvenanceModal = () => {
 			openProvenance(event)
 		} else {
 			closeProvenance(event)
-			closeExplainer(event)
 		}
 	}
 

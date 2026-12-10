@@ -1,17 +1,19 @@
 <script lang="ts">
 	import { untrack } from 'svelte'
     import { Tabs, useTabs } from '@ark-ui/svelte/tabs';
-	import { classNames, getAvailableTabs } from 'syw-common/helpers/ui'
+	import { classNames, createOpenChangeEvents, getAvailableTabs } from 'syw-common/helpers/ui'
 	import { getObjectValue } from 'syw-common/helpers/utils'
 	import { MANIFEST_CONTENT_TAB_KEYS } from 'syw-common/constants/ui'
 	import type { Manifest as ManifestData } from 'syw-common/types/data'
 	import type { ManifestContentTabKey } from 'syw-common/types/components'
 	import { getUiContext } from '$lib/store/ui.js'
+	import { getDataContext } from '$lib/store/data.js'
 	import Collapse from '$lib/components/shared/Collapse.svelte'
 	import ManifestPreview from '$lib/components/manifest/ManifestPreview.svelte'
     import ManifestContent from '$lib/components/manifest/ManifestContent.svelte';
 
-	const { openManifests } = getUiContext();
+	const { openManifests, handleEvent } = getUiContext();
+	const { manifests } = getDataContext();
 
 	const {
 		manifest,
@@ -37,11 +39,21 @@
 
 	const tabsId = $props.id()
 
+	// Ark's onValueChange has no DOM event, so remember the one on the tab list that caused the change
+	const tabEvents = createOpenChangeEvents()
+	const recordTabEvent = (event: Event) => {
+		if((event.target as Element).closest?.('.Syw-ManifestContentTabsToggleList')) tabEvents.record(event)
+	}
+
 	const tabs = useTabs(() => ({
 		id: tabsId,
 		value: tabValue,
-		onValueChange: (details: { value: string }) =>
+		onValueChange: (details: { value: string }) => {
 			tabValue = details.value
+			// Only report changes someone made, not the first available tab being selected for them
+			const event = tabEvents.take()
+			if(event) handleEvent('manifest.tab.change', event, { manifest, tabKey: details.value as ManifestContentTabKey })
+		}
 	}))
 
 	$effect(() => {
@@ -61,9 +73,12 @@
 
 <div
 	class={classes}
+	data-syw-manifest-index={$manifests.indexOf(manifest)}
 >
 	<div
 		class={classNames('ManifestInner')}
+		onclickcapture={recordTabEvent}
+		onkeydowncapture={recordTabEvent}
 	>
 		<Tabs.RootProvider
 			value={tabs}

@@ -17,6 +17,7 @@
 
 <div
 	class={classNames('ProvenanceExplainer')}
+	data-syw-link='explainer'
 >
 	<Collapse
 		open={$isExplainerOpen}
@@ -49,7 +50,7 @@
 				<dl
 					class={classNames('ProvenanceExplainerSections')}
 				>
-					{#each [1, 2] as index}
+					{#each [1, 2] as index (index)}
 						<div
 							class={classNames('ProvenanceExplainerSection')}
 						>

@@ -10,7 +10,7 @@ export type DeepPartial<T> = T extends Date
 
 export type ManifestOverride = DeepPartial<Manifest>
 
-export interface SywDemoProps {
+export interface DemoProps {
 	/**
 	 * Merged into each prepared manifest by index, extra items are added as new manifests
 	 * @internal Testing only

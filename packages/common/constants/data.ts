@@ -93,7 +93,7 @@ export const MEDIA_TYPES = {
 } as const
 export const MEDIA_TYPE_EXTENSIONS_IMAGE: readonly string[] = ['jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'heic', 'heif', 'tif', 'tiff', 'svg', 'bmp']
 export const MEDIA_TYPE_EXTENSIONS_VIDEO: readonly string[] = ['mp4', 'm4v', 'mov', 'webm', 'ogv', 'avi', 'mkv']
-export const C2PA_DATA_DEFAULT: SywData = {
+export const SYW_DATA_DEFAULT: SywData = {
 	phase: PHASE_KEYS.IDLE,
 	types: [],
 	manifests: [],

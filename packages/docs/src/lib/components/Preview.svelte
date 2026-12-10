@@ -29,8 +29,8 @@
 		demoImageIndex = Number(value)
 	}
 
-	const handleEvent = (type, event, manifest) => {
-		// console.log(type, event, manifest)
+	const handleEvent = (event) => {
+		console.log(event)
 	}
 
 </script>

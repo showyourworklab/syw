@@ -1,7 +1,7 @@
 import { getContext, setContext } from 'svelte'
 import { writable, get } from 'svelte/store'
 import type { C2pa } from 'syw-common/types/c2pa'
-import { C2PA_DATA_DEFAULT, PHASE_KEYS } from 'syw-common/constants/data'
+import { SYW_DATA_DEFAULT, PHASE_KEYS } from 'syw-common/constants/data'
 import { getSharedC2pa } from 'syw-common/helpers/c2pa'
 import { prepareData, disposeSywData, resolveMediaType } from 'syw-common/helpers/data'
 import type { C2paOptions } from 'syw-common/types/c2pa'
@@ -12,7 +12,7 @@ const C2PA_CONTEXT_KEY = Symbol('c2pa')
 
 const createC2paStore = () => {
 	const c2pa = writable<C2pa | null>(null)
-	const data = writable<SywData>(C2PA_DATA_DEFAULT)
+	const data = writable<SywData>(SYW_DATA_DEFAULT)
 	let requestId = 0
 	let disposed = false
 	// Kept so reads after a failed init report an error instead of idle
@@ -28,7 +28,7 @@ const createC2paStore = () => {
 		} catch (err) {
 			initError = err as Error
 			data.set({
-				...C2PA_DATA_DEFAULT,
+				...SYW_DATA_DEFAULT,
 				phase: PHASE_KEYS.ERROR,
 				error: err as Error
 			})
@@ -41,7 +41,7 @@ const createC2paStore = () => {
 		const id = ++requestId
 
 		if (!src) {
-			return C2PA_DATA_DEFAULT
+			return SYW_DATA_DEFAULT
 		}
 
 		// If disposed, don't set data
@@ -52,7 +52,7 @@ const createC2paStore = () => {
 		// If init failed, report its error
 		if (!c2paInstance && initError) {
 			const errorData: SywData = {
-				...C2PA_DATA_DEFAULT,
+				...SYW_DATA_DEFAULT,
 				phase: PHASE_KEYS.ERROR,
 				mediaType: resolveMediaType(src, mediaType),
 				error: initError
@@ -87,7 +87,7 @@ const createC2paStore = () => {
 		disposed = true
 		requestId++
 		disposeSywData(get(data))
-		data.set(C2PA_DATA_DEFAULT)
+		data.set(SYW_DATA_DEFAULT)
 		c2pa.set(null)
 	}
 

@@ -2,7 +2,7 @@ import type { Reader, C2pa } from '@contentauth/c2pa-web'
 import type { Manifest as C2paManifest, ManifestAssertion } from '@contentauth/c2pa-types'
 import { VERIFY_BASE_URL } from '#constants/ui'
 import { C2PA_ACTIONS } from '#constants/c2pa'
-import { PHASE_KEYS, C2PA_DATA_DEFAULT, DETAIL_TRUST_KEYS, DETAIL_TRUST_SOURCES, KNOWN_GENERATORS_BY_MANIFEST_TYPE, MANIFEST_TYPES, NON_EDITORIAL_MANIFEST_TYPES, MEDIA_TYPES, MEDIA_TYPE_EXTENSIONS_IMAGE, MEDIA_TYPE_EXTENSIONS_VIDEO } from '#constants/data'
+import { PHASE_KEYS, SYW_DATA_DEFAULT, DETAIL_TRUST_KEYS, DETAIL_TRUST_SOURCES, KNOWN_GENERATORS_BY_MANIFEST_TYPE, MANIFEST_TYPES, NON_EDITORIAL_MANIFEST_TYPES, MEDIA_TYPES, MEDIA_TYPE_EXTENSIONS_IMAGE, MEDIA_TYPE_EXTENSIONS_VIDEO } from '#constants/data'
 import { convertJumbfToBlobUrl, fetchMedia, getC2paActions, getAssertion, getAssertions, getCawgIdentityAccounts, getCawgIdentityName, getExifValue, getManifestIptc, getMetadataAssertion, isAssertionAttributed, getC2paChangeActions, hasC2paAction, isAiEditedManifest, isEditedManifest, readC2paFromBlob, readLegacyManifestStore, getSharedC2pa } from '#helpers/c2pa'
 import { EXPIRED_CODES, TRUSTED_CODES } from '#constants/trust'
 import { getAssertionStatusCodes, getManifestStatusCodes, getManifestValidation, getSignedTimestampSource, getTrust, getWeakestTrust, isManifestValid } from '#helpers/trust'
@@ -56,7 +56,7 @@ export const prepareData = async ({ c2pa, src, mediaType: userMediaType, manifes
 	// Take the user's media type as fact, otherwise detect it from src, the fetched file's MIME type and the C2PA manifest's format
 	const isUserMediaType = !!userMediaType
 	let mediaType = resolveMediaType(src, userMediaType)
-    if(!c2pa || !src) return { ...C2PA_DATA_DEFAULT, mediaType }
+    if(!c2pa || !src) return { ...SYW_DATA_DEFAULT, mediaType }
 	let data: SywData
     try {
 		const { blob, mimeType } = await fetchMedia(src)
@@ -81,7 +81,7 @@ export const prepareData = async ({ c2pa, src, mediaType: userMediaType, manifes
     } catch (error) {
 		console.error(error)
         data = {
-            ...C2PA_DATA_DEFAULT,
+            ...SYW_DATA_DEFAULT,
             phase: PHASE_KEYS.ERROR,
 			mediaType,
             error: error as Error,
@@ -111,8 +111,8 @@ export const parseSywData = async (
 		__manifestOverrides?: ManifestOverride[]
 	} = {}
 ): Promise<SywData> => {
-	if(!src) return C2PA_DATA_DEFAULT
-	if(typeof Worker === 'undefined') return C2PA_DATA_DEFAULT
+	if(!src) return SYW_DATA_DEFAULT
+	if(typeof Worker === 'undefined') return SYW_DATA_DEFAULT
 	const { c2paOptions = {}, mediaType, __manifestOverrides } = options
 	const c2pa = await getSharedC2pa(c2paOptions)
 	const preparedData = prepareData({ c2pa, src, mediaType, manifestOverrides: __manifestOverrides })

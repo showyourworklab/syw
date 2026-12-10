@@ -7,7 +7,7 @@ import { VARIANT_KEYS, VARIANT_DEFAULT } from 'syw-common/constants/ui'
 import SywLogo from 'syw-common/images/logo-dark.svg'
 import SywReact from '$src/index'
 import type { Locale } from 'syw-common/types/i18n'
-import type { UiEventHandler } from 'syw-common/types/ui'
+import type { EventHandler } from 'syw-common/types/ui'
 import 'syw-common/css/globals.css'
 import 'syw-docs/src/styles.css'
 
@@ -33,8 +33,8 @@ const Demo = () => {
 		setDemoImageIndex(Number(value))
 	}
 
-	const handleEvent: UiEventHandler = (type, event, ...args) => {
-		// console.log(type, event, ...args)
+	const handleEvent: EventHandler = (event) => {
+		console.log(event)
 	}
 
 	return (

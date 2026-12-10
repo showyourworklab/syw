@@ -41,6 +41,8 @@
 
 {#if !isEmpty()}
 	<ManifestDetail
+		manifest={manifest}
+		detailKey={type}
 		title={type ? getText($locale, type, manifestType(), $mediaType) : ''}
 		titleIcon={getManifestDetailIcon(type)}
 		value={formattedValue() as string}

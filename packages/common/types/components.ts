@@ -4,6 +4,9 @@ import type { IconType } from './ui.js'
 // Views of a manifest's content, toggled by tabs
 export type ManifestContentTabKey = 'info' | 'image'
 
+// Toggleable manifest details, reported in manifest.detail.open and manifest.detail.close events
+export type ManifestDetailKey = ManifestFieldKey | 'identity'
+
 export interface ComponentProps {
 	className?: string | null
 	children?: any
@@ -26,7 +29,10 @@ export interface ManifestDetailProps extends ComponentProps {
 	// Tells people what toggling does, shown below the value
 	prompt?: { show?: string | null, hide?: string | null } | null
 	// Called on toggle, alongside open to control it from outside, makes a titled detail toggleable
-	onToggle?: () => void
+	onToggle?: (event?: unknown) => void
+	// The manifest and which of its details this is, reported in manifest.detail.open and manifest.detail.close events
+	manifest?: Manifest
+	detailKey?: ManifestDetailKey
 }
 
 export interface CollapseProps extends ComponentProps {
@@ -133,6 +139,7 @@ export interface ManifestDetailNoteProps extends ComponentProps {
 }
 
 export interface ManifestDetailActionsItemProps extends ComponentProps {
+	manifest: Manifest
 	action: ManifestAction
 }
 

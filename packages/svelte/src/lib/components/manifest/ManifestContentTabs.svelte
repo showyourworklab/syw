@@ -24,7 +24,7 @@
 <div
 	class={classNames('ManifestContentTabs')}
 >
-	{#each availableTabs() as key}
+	{#each availableTabs() as key (key)}
 		<Tabs.Content
 			value={key}
 			class={classNames(

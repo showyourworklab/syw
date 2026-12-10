@@ -5,7 +5,7 @@ import {
 	LOCALE_DEFAULTS,
 	DICTIONARIES,
 	DATE_OPTIONS,
-	TIME_OPTIONS,
+	// TIME_OPTIONS,
 } from '#constants/i18n'
 
 /**
@@ -141,13 +141,14 @@ export const getDateString = (
 	const isValidDate = date && date instanceof Date && isFinite(date.getTime())
 	if(!isValidDate) return null
 	const dateOpts = { ...DATE_OPTIONS, timeZone: offset ?? undefined }
-	const timeOpts = { ...TIME_OPTIONS, timeZone: offset ?? undefined }
+	// const timeOpts = { ...TIME_OPTIONS, timeZone: offset ?? undefined }
 	const localeOpt = locale.replace('_', '-')
 
-	let dateString, timeString
+	let dateString
+	// let timeString
 	try {
 		dateString = date.toLocaleDateString(localeOpt, dateOpts)
-		timeString = date.toLocaleTimeString(localeOpt, timeOpts)
+		// timeString = date.toLocaleTimeString(localeOpt, timeOpts)
 	} catch {
 		// Fallback for engines without offset-identifier support (only available ES2026 and up)
 		if(offset) {
@@ -155,7 +156,7 @@ export const getDateString = (
 			const [h, m] = offset.slice(1).split(':').map(Number)
 			const shifted = new Date(date.getTime() + sign * (h * 60 + m) * 60000)
 			dateString = shifted.toLocaleDateString(localeOpt, { ...dateOpts, timeZone: 'UTC' })
-			timeString = shifted.toLocaleTimeString(localeOpt, { ...timeOpts, timeZone: 'UTC' })
+			// timeString = shifted.toLocaleTimeString(localeOpt, { ...timeOpts, timeZone: 'UTC' })
 		} else {
 			return null
 		}

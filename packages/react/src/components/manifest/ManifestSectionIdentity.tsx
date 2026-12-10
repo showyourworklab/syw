@@ -21,6 +21,8 @@ function ManifestSectionIdentity({ manifest }: ManifestSectionIdentityProps) {
 			>
 				{identity ?
 					<ManifestDetail
+						manifest={manifest}
+						detailKey="identity"
 						title={getText('identity', 'name')}
 						titleIcon="identity"
 						value={identity.value}
@@ -30,6 +32,7 @@ function ManifestSectionIdentity({ manifest }: ManifestSectionIdentityProps) {
 						{identity?.accounts?.length ?
 							<div
 								className={classNames('ManifestSectionIdentityAccounts')}
+								data-syw-link='identity'
 							>
 								{identity?.accounts.map((account, index) =>
 									<Chip
@@ -48,6 +51,8 @@ function ManifestSectionIdentity({ manifest }: ManifestSectionIdentityProps) {
 				: null}
 				{producer ?
 					<ManifestDetail
+						manifest={manifest}
+						detailKey="producer"
 						title={getText('producer', typeKey, mediaType)}
 						titleIcon="producer"
 						value={producer.value.join(', ')}

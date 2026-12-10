@@ -25,6 +25,8 @@
 	>
 		{#if identity}
 			<ManifestDetail
+				manifest={manifest}
+				detailKey="identity"
 				title={getText($locale, 'identity', 'name')}
 				titleIcon="identity"
 				value={identity.value}
@@ -34,8 +36,9 @@
 				{#if identity?.accounts?.length}
 					<div
 						class={classNames('ManifestSectionIdentityAccounts')}
+						data-syw-link='identity'
 					>
-						{#each identity?.accounts as account}
+						{#each identity?.accounts as account, index (index)}
 							<Chip
 								href={account.uri}
 								overline={account.provider}
@@ -51,6 +54,8 @@
 		{/if}
 		{#if producer}
 			<ManifestDetail
+				manifest={manifest}
+				detailKey="producer"
 				title={getText($locale, 'producer', typeKey, $mediaType)}
 				titleIcon="producer"
 				value={producer.value.join(', ')}

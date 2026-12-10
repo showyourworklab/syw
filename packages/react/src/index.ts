@@ -2,16 +2,41 @@
 import SywReact from './SywReact'
 import { parseSywData as parseSywDataInternal, disposeSywData } from 'syw-common/helpers/data'
 import type { SywData } from 'syw-common/types/data'
-import type { SywReactProps } from './types'
+import type { ReactProps, ImageAttrs } from './types'
 
 const parseSywData = (
 	src: string,
 	options?: {
-		c2paOptions?: SywReactProps['c2paOptions']
-		mediaType?: SywReactProps['mediaType']
-		__manifestOverrides?: SywReactProps['__manifestOverrides']
+		c2paOptions?: ReactProps['c2paOptions']
+		mediaType?: ReactProps['mediaType']
+		__manifestOverrides?: ReactProps['__manifestOverrides']
 	}
 ): Promise<SywData> => parseSywDataInternal(src, options)
 
-export type { SywReactProps }
-export { SywReact as default, SywReact, parseSywData, disposeSywData }
+// Public types are prefixed with `Syw`
+export type {
+	ReactProps as SywReactProps,
+	ImageAttrs as SywImageAttrs
+}
+export type {
+	SywEvent,
+	EventType as SywEventType,
+	EventHandler as SywEventHandler,
+	LinkKey as SywLinkKey,
+	Variant as SywVariant,
+	MapOptions as SywMapOptions
+} from 'syw-common/types/ui'
+export type {
+	SywData,
+	MediaData as SywMediaData,
+	MediaType as SywMediaType
+} from 'syw-common/types/data'
+export type {
+	C2paOptions as SywC2paOptions
+} from 'syw-common/types/c2pa'
+export {
+	SywReact as default,
+	SywReact,
+	parseSywData,
+	disposeSywData
+}

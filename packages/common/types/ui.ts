@@ -1,11 +1,12 @@
 import type { VARIANT_KEYS, SYW_ICONS, MEDIA_QUERIES } from '#constants/ui'
-import type { IntegrityKey, TrustKey, DetailTrustKey, Manifest, ManifestTypeKey, SywMediaData } from './data.js'
+import type { ManifestContentTabKey, ManifestDetailKey } from './components.js'
+import type { IntegrityKey, TrustKey, DetailTrustKey, Manifest, ManifestAction, ManifestTypeKey, MediaData } from './data.js'
 
 export type Variant = typeof VARIANT_KEYS[number]
 
 export type MapOptions = Record<string, unknown> | null
 
-// Attributes for the <img> element, typed per framework (SywImageAttrs in react and svelte)
+// Attributes for the <img> element, narrowed by the react and svelte packages to their own ImageAttrs
 export type ImageAttrs = Record<string, unknown>
 
 export type MediaQueryKey = keyof typeof MEDIA_QUERIES
@@ -40,24 +41,56 @@ export interface UiState<TImageAttrs = ImageAttrs> {
 	openManifests: Record<string, Manifest>
 }
 
-export type UiEventType =
+export type EventType =
 	| 'provenance.open'
 	| 'provenance.close'
 	| 'explainer.open'
 	| 'explainer.close'
 	| 'manifest.open'
 	| 'manifest.close'
+	| 'manifest.tab.change'
+	| 'manifest.detail.open'
+	| 'manifest.detail.close'
+	| 'manifest.action.open'
+	| 'manifest.action.close'
+	| 'link.click'
 	| C2paEventType
 
-// Fired when reading the media's C2PA data starts and when it finishes, with the media data as data
+// Fired when reading the media's C2PA data starts and when it finishes
 export type C2paEventType =
 	| 'c2pa.load'
 	| 'c2pa.ready'
 	| 'c2pa.empty'
 	| 'c2pa.error'
 
-// The manifest for manifest.* events, the media data for c2pa.* events, otherwise undefined
-export type UiEventData = Manifest | SywMediaData | undefined
+// Where a link is, set on it or a wrapper as data-syw-link
+export type LinkKey = 'verify' | 'identity' | 'explainer' | 'caption'
 
-// event is the DOM event behind an open or close, and null for c2pa.* events
-export type UiEventHandler = (type: UiEventType | string, event: Event | null | undefined, data?: UiEventData) => void
+// Passed to onEvent and dispatched on the embed's root element, created by the SywEvent class in helpers
+export interface SywEvent extends Event {
+	readonly type: EventType
+	// The embed's media and its C2PA data when the event fired
+	readonly data: MediaData
+	// The browser event behind the change, like a click or keydown
+	readonly originalEvent?: Event
+	// The manifest's index in data.manifests
+	readonly manifestIndex?: number
+	// The action's index in data.manifests[manifestIndex].actions.value
+	readonly actionIndex?: number
+	readonly tabKey?: ManifestContentTabKey
+	readonly detailKey?: ManifestDetailKey
+	readonly href?: string
+	readonly linkKey?: LinkKey
+}
+
+export type EventHandler = (event: SywEvent) => void
+
+// What an event is about, besides its type and the browser event behind it
+export interface EventDetail {
+	manifest?: Manifest
+	action?: ManifestAction
+	tabKey?: ManifestContentTabKey
+	detailKey?: ManifestDetailKey
+	href?: string
+	linkKey?: LinkKey
+}

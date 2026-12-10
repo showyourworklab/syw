@@ -22,8 +22,10 @@
 
 {#if manifest.location}
 	<ManifestDetail
+		manifest={manifest}
+		detailKey='location'
 		title={getText($locale, 'location', 'coordinates')}
-		titleIcon="location"
+		titleIcon='location'
 		className={classNames('ManifestDetailLocation')}
 		open={mapOpen}
 		value={formatCoordinates(manifest.location.value)}

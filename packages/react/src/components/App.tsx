@@ -2,9 +2,10 @@ import 'syw-common/css/fonts.css'
 import 'syw-common/css/styles.css'
 import { useEffect, useMemo, useRef } from 'react'
 import type { ComponentPropsWithoutRef } from 'react'
-import type { MapOptions, UiEventHandler } from 'syw-common/types/ui'
-import { classNames, observeNearViewport } from 'syw-common/helpers/ui'
+import type { MapOptions, EventHandler } from 'syw-common/types/ui'
+import { classNames, observeLinkClicks, observeNearViewport } from 'syw-common/helpers/ui'
 import { getC2paEventType } from 'syw-common/helpers/data'
+import { PHASE_KEYS } from 'syw-common/constants/data'
 import { useC2paContext } from '$src/context/c2pa'
 import { useUiContext } from '$src/context/ui'
 import { useDataContext } from '$src/context'
@@ -17,7 +18,7 @@ import ProvenanceDrawer from '$src/components/provenance/ProvenanceDrawer'
 
 interface AppProps extends Omit<ComponentPropsWithoutRef<'div'>, 'children'> {
 	mapOptions: MapOptions
-	onEvent?: UiEventHandler
+	onEvent?: EventHandler
 }
 
 function App({
@@ -32,7 +33,8 @@ function App({
 		isProvenanceOpen,
 		setElem,
 		setMapOptions,
-		eventHandler
+		eventHandler,
+		handleEvent
 	} = useUiContext()
 	const { loadC2pa } = useC2paContext()
 	const data = useDataContext()
@@ -67,6 +69,14 @@ function App({
 		if(isProvenanceOpen) loadC2pa()
 	}, [isProvenanceOpen, loadC2pa])
 
+	// On the root element, since links in rendered markdown can't take a click handler
+	useEffect(() => {
+		if(ref.current) return observeLinkClicks(ref.current, (event, { href, linkKey, manifestIndex }) => {
+			const manifest = manifestIndex === undefined ? undefined : dataRef.current.manifests[manifestIndex]
+			handleEvent('link.click', event, { href, linkKey, manifest })
+		})
+	}, [])
+
 	useEffect(() => {
 		setMapOptions(mapOptions)
 	}, [mapOptions, setMapOptions])
@@ -76,16 +86,16 @@ function App({
 	}, [eventHandler, onEvent])
 
 	// After the event handler effect so the handler is set on first load
+	// Fires when the phase changes, and again for a new src that starts loading while the previous one is still loading
+	const lastC2paEvent = useRef<{ phase: string | null, src: string | null }>({ phase: null, src: null })
 	useEffect(() => {
+		const last = lastC2paEvent.current
+		const isNewLoad = phase === PHASE_KEYS.LOADING && data.src !== last.src
+		if(phase === last.phase && !isNewLoad) return
+		lastC2paEvent.current = { phase, src: data.src }
 		const type = getC2paEventType(dataRef.current)
-		if(!type) return
-		// An error thrown by the app's handler in an effect would unmount the whole component
-		try {
-			eventHandler.current?.(type, null, dataRef.current)
-		} catch (error) {
-			console.error(error)
-		}
-	}, [phase, eventHandler])
+		if(type) handleEvent(type, null)
+	}, [phase, data.src])
 
 	return (
 		<div

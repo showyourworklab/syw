@@ -13,19 +13,21 @@
 
 {#if manifest.generator}
 	<ManifestDetail
+		manifest={manifest}
+		detailKey='generator'
 		title={getText($locale, 'generator', typeKey)}
 		titleIcon={typeKey}
 		trust={manifest.generator.trust}
 		className={classNames('ManifestDetailGenerator')}
 	>
 		{#snippet value()}
-			{#each manifest.generator?.value ?? [] as entry}
+			{#each manifest.generator?.value ?? [] as entry, index (index)}
 				<span
 					class={classNames('ManifestDetailGeneratorEntry')}
 				>
 					{#if entry.icon}
 						<img
-							alt=""
+							alt=''
 							src={entry.icon}
 							class={classNames('ManifestDetailGeneratorIcon')}
 						/>

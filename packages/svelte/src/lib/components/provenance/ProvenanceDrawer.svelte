@@ -14,7 +14,6 @@
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
-		closeExplainer
 	} = getUiContext()
 	const {
 		locale,
@@ -27,7 +26,6 @@
 			openProvenance(event)
 		} else {
 			closeProvenance(event)
-			closeExplainer(event)
 		}
 	}
 

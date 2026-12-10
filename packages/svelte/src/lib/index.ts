@@ -35,3 +35,24 @@ export { default as Tooltip } from '$lib/components/shared/Tooltip.svelte';
 export { default as Video } from '$lib/components/shared/Video.svelte';
 export { default } from '$lib/components/App.svelte';
 export { parseSywData, disposeSywData } from 'syw-common/helpers/data';
+// Public types are prefixed with `Syw`
+export type {
+	SvelteProps as SywSvelteProps,
+	ImageAttrs as SywImageAttrs
+} from '$lib/types.js';
+export type {
+	SywEvent,
+	EventType as SywEventType,
+	EventHandler as SywEventHandler,
+	LinkKey as SywLinkKey,
+	Variant as SywVariant,
+	MapOptions as SywMapOptions
+} from 'syw-common/types/ui';
+export type {
+	SywData,
+	MediaData as SywMediaData,
+	MediaType as SywMediaType
+} from 'syw-common/types/data';
+export type {
+	C2paOptions as SywC2paOptions
+} from 'syw-common/types/c2pa';

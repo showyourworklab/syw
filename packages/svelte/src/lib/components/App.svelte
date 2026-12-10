@@ -1,19 +1,18 @@
 <script lang="ts">
 	import { onDestroy, untrack } from 'svelte'
-	import type { HTMLAttributes } from 'svelte/elements'
 	import 'syw-common/css/fonts.css'
 	import 'syw-common/css/styles.css'
-	import { classNames, getImageAttrs, observeNearViewport } from 'syw-common/helpers/ui'
+	import { classNames, getImageAttrs, observeLinkClicks, observeNearViewport } from 'syw-common/helpers/ui'
 	import { resolveMediaType, getC2paEventType } from 'syw-common/helpers/data'
 	import { VARIANT_DEFAULT } from 'syw-common/constants/ui'
 	import { LOCALE_DEFAULT } from 'syw-common/constants/i18n'
-	import { C2PA_DATA_DEFAULT, PHASE_KEYS } from 'syw-common/constants/data'
-	import type { SywEmbedProps } from 'syw-common/types/embed'
+	import { SYW_DATA_DEFAULT, PHASE_KEYS } from 'syw-common/constants/data'
 	import type { SywData } from 'syw-common/types/data'
 	import createC2paStore, { setC2paContext } from '$lib/store/c2pa.js'
 	import createDataStore, { setDataContext } from '$lib/store/data.js'
 	import createI18nStore, { setI18nContext } from '$lib/store/i18n.js'
-	import createUiStore, { setUiContext, type SywImageAttrs } from '$lib/store/ui.js'
+	import createUiStore, { setUiContext } from '$lib/store/ui.js'
+	import type { SvelteProps } from '$lib/types.js'
 	import Figure from '$lib/components/figure/Figure.svelte'
 	import ProvenanceExpand from '$lib/components/provenance/ProvenanceExpand.svelte'
 	import ProvenanceModal from '$lib/components/provenance/ProvenanceModal.svelte'
@@ -35,7 +34,7 @@
 		__manifestOverrides,
 		class: className,
 		...props
-	}: SywEmbedProps & Omit<HTMLAttributes<HTMLDivElement>, 'class'> & { class?: string | null, imageAttrs?: SywImageAttrs } = $props()
+	}: SvelteProps = $props()
 
 	const mediaType = $derived(mediaTypeProp)
 	// Without alt text the attribute is left out, since an empty alt would mark the image as decorative
@@ -50,7 +49,7 @@
 	// Seed with initial props so SSR renders real data; the $effect below keeps it in sync
 	const dataStore = createDataStore(untrack(() => ({ src, alt, caption, byline, mediaType })))
 	const i18nStore = createI18nStore()
-	const uiStore = createUiStore(untrack(() => resolvedImageAttrs))
+	const uiStore = createUiStore(untrack(() => resolvedImageAttrs), dataStore.getData)
 
 	setC2paContext(c2paStore)
 	setDataContext(dataStore)
@@ -107,6 +106,14 @@
 		if($isProvenanceOpen) shouldRead = true
 	})
 
+	// On the root element, since links in rendered markdown can't take a click handler
+	$effect(() => {
+		if(elemRef) return observeLinkClicks(elemRef, (event, { href, linkKey, manifestIndex }) => {
+			const manifest = manifestIndex === undefined ? undefined : dataStore.getData().manifests[manifestIndex]
+			uiStore.handleEvent('link.click', event, { href, linkKey, manifest })
+		})
+	})
+
 	$effect(() => {
 		i18nStore.setLocale(locale)
 	})
@@ -119,8 +126,8 @@
 		;(async () => {
 			if(src) {
 				// Clear the previous media's data so it isn't shown while the new media loads
-				setC2paData({
-					...C2PA_DATA_DEFAULT,
+				setSywData({
+					...SYW_DATA_DEFAULT,
 					phase: PHASE_KEYS.LOADING,
 					mediaType: resolveMediaType(src, mediaType)
 				})
@@ -128,15 +135,15 @@
 			let c2paInstance = $c2pa
 			if (!c2paInstance) c2paInstance = await c2paStore.init(c2paOptions)
 			const newData = await c2paStore.read({ src, mediaType, manifestOverrides: __manifestOverrides })
-			if(newData) setC2paData(newData)
+			if(newData) setSywData(newData)
 		})()
 	})
 
-	// Sets C2PA data and fires its data event
-	const setC2paData = (data: SywData) => {
-		dataStore.setC2paData(data)
+	// Sets the data and fires its c2pa.* event
+	const setSywData = (data: SywData) => {
+		dataStore.setSywData(data)
 		const type = getC2paEventType(data)
-		if(type) uiStore.handleEvent(type, null, { ...data, src, alt, caption, byline })
+		if(type) uiStore.handleEvent(type, null)
 	}
 
 	onDestroy(() => {

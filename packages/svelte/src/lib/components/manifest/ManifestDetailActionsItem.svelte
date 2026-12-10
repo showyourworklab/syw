@@ -3,14 +3,27 @@
 	import { isIptcDigitalSourceTypeAi } from 'syw-common/helpers/iptc'
 	import type { ManifestDetailActionsItemProps } from 'syw-common/types/components'
 	import { getI18nContext } from '$lib/store/i18n.js'
+	import { getUiContext } from '$lib/store/ui.js'
 	import Collapse from '$lib/components/shared/Collapse.svelte'
 	import Icon from '$lib/components/shared/Icon.svelte'
 
 	const { locale, getText } = getI18nContext()
+	const { handleEvent } = getUiContext()
 
-	const { action }: ManifestDetailActionsItemProps = $props()
+	const { manifest, action }: ManifestDetailActionsItemProps = $props()
 
 	let open = $state(false)
+
+	const handleToggle = (event: MouseEvent) => {
+		const wasOpen = open
+		open = !open
+		handleEvent(wasOpen
+			? 'manifest.action.close'
+			: 'manifest.action.open',
+			event,
+			{ manifest, action }
+		)
+	}
 </script>
 
 <li
@@ -23,7 +36,7 @@
 		type="button"
 		aria-expanded={open}
 		class={classNames('ManifestDetailActionsItemToggle')}
-		onclick={() => open = !open}
+		onclick={handleToggle}
 	>
 		<span>
 			{getText($locale, 'action', action.key)}

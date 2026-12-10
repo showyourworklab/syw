@@ -121,7 +121,7 @@ export interface SywData {
 	error: Error | null
 }
 
-export interface SywMediaData extends SywData {
+export interface MediaData extends SywData {
 	src: string | null
 	alt: string | null
 	caption: string | null

@@ -2,12 +2,12 @@ import { useMemo } from 'react'
 import type { ReactNode } from 'react'
 import { PHASE_KEYS } from 'syw-common/constants/data'
 import { resolveMediaType } from 'syw-common/helpers/data'
-import type { MediaType, SywMediaData } from 'syw-common/types/data'
+import type { MediaType, MediaData } from 'syw-common/types/data'
 import type { ManifestOverride } from 'syw-common/types/demo'
 import { DataContext } from '$src/context/data'
 import useC2pa from '$src/hooks/useC2pa'
 
-interface DataProviderProps extends Pick<SywMediaData, 'src' | 'alt' | 'caption' | 'byline'> {
+interface DataProviderProps extends Pick<MediaData, 'src' | 'alt' | 'caption' | 'byline'> {
 	mediaType?: MediaType | null
 	manifestOverrides?: ManifestOverride[]
 	children: ReactNode

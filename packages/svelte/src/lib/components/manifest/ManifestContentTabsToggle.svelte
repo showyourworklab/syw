@@ -28,7 +28,7 @@
 	<Tabs.List
 		class={classNames('ManifestContentTabsToggleList')}
 	>
-		{#each keys as key}
+		{#each keys as key (key)}
 			<Tabs.Trigger
 				value={key}
 				disabled={!availableTabs().includes(key)}

@@ -16,18 +16,24 @@
 
 {#if actions.length}
 	<ManifestDetail
+		manifest={manifest}
+		detailKey="actions"
 		title={getText($locale, 'actions')}
 		titleIcon="actions"
 		trust={manifest.actions?.trust}
-		prompt={{ show: getText($locale, 'actions', 'list', 'show'), hide: getText($locale, 'actions', 'list', 'hide') }}
-		className={classNames('ManifestDetailActions')}
 		value={getText($locale, 'actions', actionsIncludeAi ? 'ai' : 'human')}
+		prompt={{
+			show: getText($locale, 'actions', 'list', 'show'),
+			hide: getText($locale, 'actions', 'list', 'hide')
+		}}
+		className={classNames('ManifestDetailActions')}
 	>
 		<ul
 			class={classNames('ManifestDetailActionsList')}
 		>
-			{#each actions as action}
+			{#each actions as action, index (index)}
 				<ManifestDetailActionsItem
+					manifest={manifest}
 					action={action}
 				/>
 			{/each}

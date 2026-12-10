@@ -89,7 +89,7 @@ Prefer `client:load` or `client:visible` to `client:only`, which leaves the comp
 | `imageAttrs` | `object` | No | Attributes for the `<img>` element, such as `width`, `height` and `loading`. See [`imageAttrs`](#imageattrs). |
 | `c2paOptions` | `object` | No | Options for reading Content Credentials. See [`c2paOptions`](#c2paoptions). |
 | `mapOptions` | `object` | No | Options for the location map. See [`mapOptions`](#mapoptions). |
-| `onEvent` | `(type, event, data) => void` | No | Called on interaction and data events. See [event names](#event-names-onevent). |
+| `onEvent` | `(event) => void` | No | Called on interaction and data events. See [event names](#event-names-onevent). |
 
 Any other props, such as `id`, `style`, or `className` (React) and `class` (Svelte), are passed to the component's root `<div>`.
 
@@ -181,33 +181,59 @@ When a manifest has a location, opening it shows a [MapLibre GL JS](https://mapl
 
 ### Event names (`onEvent`)
 
-`onEvent` is called as `onEvent(type, event, data)`. Open and close events only fire when the state actually changes.
+Every event is an `Event` with the fields below. The component dispatches it on its root `<div>`, without bubbling, then passes it to `onEvent`, so `event.target` is the embed it came from. Open and close events only fire when the state actually changes.
 
 ```jsx
 <SywReact
 	src="https://example.com/image.jpg"
-	onEvent={(type, event, data) => {
-		if(type === 'c2pa.ready') console.log(data.manifests)
+	onEvent={(event) => {
+		if(event.type === 'c2pa.ready') console.log(event.data.manifests)
+		if(event.type === 'manifest.open') console.log(event.data.manifests[event.manifestIndex], event.originalEvent.type)
 	}}
 />
 ```
 
-| `type` | When | `event` | `data` |
-|---|---|---|---|
-| `provenance.open` | The provenance panel opens | DOM event | `undefined` |
-| `provenance.close` | The provenance panel closes | DOM event | `undefined` |
-| `explainer.open` | The "What is this?" explainer opens | DOM event | `undefined` |
-| `explainer.close` | The explainer closes, including when the panel closes while it's open | DOM event | `undefined` |
-| `manifest.open` | A manifest's details open | DOM event | The manifest |
-| `manifest.close` | A manifest's details close | DOM event | The manifest |
-| `c2pa.load` | Reading the media's C2PA data starts | `null` | The media data |
-| `c2pa.ready` | Reading finished and found Content Credentials | `null` | The media data |
-| `c2pa.empty` | Reading finished with no Content Credentials | `null` | The media data |
-| `c2pa.error` | Loading the reader, fetching the media or reading its C2PA data failed | `null` | The media data |
+You can also listen on the element itself, for example `element.addEventListener('manifest.open', handler)`.
 
-- **`event`** is the browser event that caused the change: a `click` on a button, a `keydown` for Escape, or a `pointerdown` for a click outside the panel or a drawer swipe.
+With TypeScript, the event and its types come from the package:
+
+```ts
+import type { SywEvent, SywEventHandler, SywEventType } from 'syw-react' // or 'syw-svelte'
+
+const handleEvent: SywEventHandler = (event: SywEvent) => {
+	if(event.type === 'link.click') console.log(event.linkKey, event.href)
+}
+```
+
+Both packages export the same types: `SywEvent`, `SywEventType`, `SywEventHandler`, `SywLinkKey`, `SywData`, `SywMediaData`, `SywMediaType`, `SywVariant`, `SywC2paOptions`, `SywMapOptions` and `SywImageAttrs`, plus the component's props as `SywReactProps` or `SywSvelteProps`.
+
+| `type` | When | `originalEvent` | Also has |
+|---|---|---|---|
+| `provenance.open` | The provenance panel opens | Browser event | |
+| `provenance.close` | The provenance panel closes | Browser event | |
+| `explainer.open` | The "What is this?" explainer opens | Browser event | |
+| `explainer.close` | The explainer closes, including when the panel closes while it's open | Browser event | |
+| `manifest.open` | A manifest's details open | Browser event | `manifestIndex` |
+| `manifest.close` | A manifest's details close, including when the panel closes while they're open | Browser event | `manifestIndex` |
+| `manifest.tab.change` | Someone switches a manifest's tab, by clicking it or with the arrow keys | Browser event | `manifestIndex`, `tabKey` (`info` or `image`) |
+| `manifest.detail.open` | A detail in a manifest opens, like its timestamp or location | Browser event | `manifestIndex`, `detailKey` |
+| `manifest.detail.close` | A detail in a manifest closes | Browser event | `manifestIndex`, `detailKey` |
+| `manifest.action.open` | An action in a manifest's actions detail opens to show its definition | Browser event | `manifestIndex`, `actionIndex` |
+| `manifest.action.close` | An action's definition closes | Browser event | `manifestIndex`, `actionIndex` |
+| `link.click` | A link in the component is clicked, including middle clicks | Browser event | `href`, `linkKey`, and `manifestIndex` for `identity` links |
+| `c2pa.load` | Reading the media's C2PA data starts | | |
+| `c2pa.ready` | Reading finished and found Content Credentials | | |
+| `c2pa.empty` | Reading finished with no Content Credentials | | |
+| `c2pa.error` | Loading the reader, fetching the media or reading its C2PA data failed | | |
+
+- **`originalEvent`** is the browser event that caused the change, the same object the browser dispatched: a `click` on a button, a `keydown` for Enter, Space or Escape, or a `pointerdown` for a click outside the panel or a drawer swipe. Browsers that follow the Pointer Events spec, like Chrome, dispatch `click` as a `PointerEvent`, which extends `MouseEvent` and adds `pointerType` (`mouse`, `touch` or `pen`). When closing the panel also closes the explainer or manifests, their events have the same `originalEvent`.
+- **`manifestIndex`** is the manifest's index in `data.manifests`, so `event.data.manifests[event.manifestIndex]` is the manifest.
+- **`actionIndex`** is the action's index in the manifest's actions, so `event.data.manifests[event.manifestIndex].actions.value[event.actionIndex]` is the action.
+- **`linkKey`** is where the link is: `verify` (the link to verify the media elsewhere), `identity` (a creator's account), `explainer` (a link in the "What is this?" explainer) or `caption` (a link in your `caption`). `link.click` fires when the link is clicked, before the browser follows it.
+- **`detailKey`** is `timestamp`, `location`, `generator`, `signator`, `producer`, `identity` or `actions`. Details keep their state while their manifest is closed, so closing a manifest doesn't fire `manifest.detail.close`.
+- **`manifest.tab.change`** only fires for changes someone makes, not when the component selects the first available tab itself.
+- **`data`** is on every event: the component's `src`, `alt`, `caption` and `byline`, the `mediaType`, the read's `phase` (`idle`, `loading`, `ready` or `error`), the `manifests` and their `types`, the c2pa-web `reader`, and the `error` if there was one. It's the data at the moment of the event, so a `provenance.open` before the read finishes has a `phase` of `idle` or `loading` and no manifests yet, and the following `c2pa.*` event has the result.
 - **`c2pa.*` events** report the result of reading the media's C2PA data (Content Credentials), not the `<img>` loading. Use them for analytics, or to hide the component or show your own UI when there are none.
-- **The media data** is an object with the component's `src`, `alt`, `caption` and `byline`, the `mediaType`, the read's `phase` (`loading`, `ready` or `error`), the `manifests` and their `types`, the c2pa-web `reader`, and the `error` if there was one.
 
 ## Customizing fonts and colors
 

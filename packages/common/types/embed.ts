@@ -1,9 +1,9 @@
 import type { C2paOptions } from './c2pa.js'
 import type { MediaType } from './data.js'
-import type { SywDemoProps } from './demo.js'
-import type { MapOptions, UiEventHandler, Variant } from './ui.js'
+import type { DemoProps } from './demo.js'
+import type { MapOptions, EventHandler, Variant } from './ui.js'
 
-export interface SywEmbedProps extends SywDemoProps {
+export interface EmbedProps extends DemoProps {
 	locale?: string
 	src: string
 	alt?: string
@@ -13,5 +13,5 @@ export interface SywEmbedProps extends SywDemoProps {
 	variant?: Variant | string
 	c2paOptions?: C2paOptions
 	mapOptions?: MapOptions
-	onEvent?: UiEventHandler
+	onEvent?: EventHandler
 }

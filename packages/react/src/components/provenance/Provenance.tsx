@@ -6,9 +6,9 @@ import { useUiContext } from '$src/context/ui'
 import Manifest from '$src/components/manifest/Manifest'
 import ProvenanceExplainer from '$src/components/provenance/ProvenanceExplainer'
 import ProvenanceExplainerToggle from '$src/components/provenance/ProvenanceExplainerToggle'
-import ProvenanceVerify from '$src/components/provenance/ProvenanceVerify'
 import ProvenanceLoading from '$src/components/provenance/ProvenanceLoading'
 import ProvenanceEmpty from '$src/components/provenance/ProvenanceEmpty'
+// import ProvenanceVerify from '$src/components/provenance/ProvenanceVerify'
 
 function Provenance() {
 	const ref = useRef<HTMLDivElement>(null)

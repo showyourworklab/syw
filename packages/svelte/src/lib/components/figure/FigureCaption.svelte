@@ -10,6 +10,7 @@
 	<!-- svelte-ignore a11y_figcaption_parent -->
 	<figcaption
 		class={classNames('FigureCaption')}
+		data-syw-link='caption'
 	>
 		<div
 			class={classNames('FigureCaptionInner')}

@@ -8,7 +8,6 @@ const ProvenancePopover = () => {
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
-		closeExplainer,
 		elem
 	} = useUiContext()
 	const { getText } = useI18nContext()
@@ -19,7 +18,6 @@ const ProvenancePopover = () => {
 			openProvenance(event)
 		} else {
 			closeProvenance(event)
-			closeExplainer(event)
 		}
 	}
 

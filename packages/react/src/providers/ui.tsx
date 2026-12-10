@@ -1,19 +1,15 @@
-import { useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { VARIANT_DEFAULT } from 'syw-common/constants/ui'
+import { SywEvent, reportEvent } from 'syw-common/helpers/ui'
 import type { Manifest } from 'syw-common/types/data'
-import type { MapOptions, UiEventData, UiEventHandler, UiState } from 'syw-common/types/ui'
+import type { MapOptions, EventDetail, EventHandler, EventType, UiState } from 'syw-common/types/ui'
 import { UiContext } from '$src/context/ui'
-import type { SywImageAttrs } from '../types'
+import { useDataContext } from '$src/context/data'
+import type { ImageAttrs } from '../types'
 
-interface UiProviderProps extends Pick<Partial<UiState<SywImageAttrs>>, 'variant' | 'imageAttrs'> {
+interface UiProviderProps extends Pick<Partial<UiState<ImageAttrs>>, 'variant' | 'imageAttrs'> {
 	children: ReactNode
-}
-
-interface EventLike {
-	persist?: () => void
-	nativeEvent?: unknown
-	detail?: { originalEvent?: unknown }
 }
 
 const UiProvider = ({
@@ -25,31 +21,31 @@ const UiProvider = ({
 	const [mapOptions, setMapOptions] = useState<MapOptions>(null)
 	const [isProvenanceOpen, setIsProvenanceOpen] = useState(false)
 	const [isExplainerOpen, setIsExplainerOpen] = useState(false)
+	const [openManifests, setOpenManifests] = useState<Record<string, Manifest>>({})
 	// Refs mirror the open states so several calls in one handler see the latest value,
 	// and each open/close event is only reported when the state actually changes
 	const isProvenanceOpenRef = useRef(false)
 	const isExplainerOpenRef = useRef(false)
-	const openManifests = useRef<Record<string, Manifest>>({})
-	const eventHandler = useRef<UiEventHandler | null>(null)
+	const openManifestsRef = useRef<Record<string, Manifest>>({})
+	const eventHandler = useRef<EventHandler | null>(null)
+	const data = useDataContext()
+	const dataRef = useRef(data)
+	dataRef.current = data
 
-	const handleEvent = (type: string, event: unknown, data?: UiEventData) => {
-		const eventLike = event as EventLike | undefined
-		if(typeof eventLike?.persist === "function") eventLike.persist()
-		const eventHandlerFunc = eventHandler.current
-		const nativeEvent = eventLike?.nativeEvent ?? eventLike?.detail?.originalEvent ?? event
-		if(typeof eventHandlerFunc === "function") eventHandlerFunc(type, nativeEvent as Event | null | undefined, data)
+	// Set together with elem so events in the same commit dispatch on it
+	const elemRef = useRef<HTMLElement | null>(null)
+	const setElemAndRef = useCallback((value: HTMLElement | null) => {
+		elemRef.current = value
+		setElem(value)
+	}, [])
+
+	const handleEvent = (type: EventType, event: unknown, detail: EventDetail = {}) => {
+		const sywEvent = new SywEvent(type, { data: dataRef.current, originalEvent: event, ...detail })
+		reportEvent(sywEvent, elemRef.current, eventHandler.current)
 	}
-	const openProvenance = (event?: unknown) => {
-		if(isProvenanceOpenRef.current) return
-		isProvenanceOpenRef.current = true
-		setIsProvenanceOpen(true)
-		handleEvent("provenance.open", event)
-	}
-	const closeProvenance = (event?: unknown) => {
-		if(!isProvenanceOpenRef.current) return
-		isProvenanceOpenRef.current = false
-		setIsProvenanceOpen(false)
-		handleEvent("provenance.close", event)
+	const updateOpenManifests = (manifests: Record<string, Manifest>) => {
+		openManifestsRef.current = manifests
+		setOpenManifests(manifests)
 	}
 	const openExplainer = (event?: unknown) => {
 		if(isExplainerOpenRef.current) return
@@ -64,16 +60,31 @@ const UiProvider = ({
 		handleEvent("explainer.close", event)
 	}
 	const openManifest = (event: unknown, manifest: Manifest) => {
-		const newManifestsOpen = Object.assign(openManifests.current, {})
-		newManifestsOpen[String(manifest.id)] = manifest
-		openManifests.current = newManifestsOpen
-		handleEvent("manifest.open", event, manifest)
+		const key = String(manifest.id)
+		if(key in openManifestsRef.current) return
+		updateOpenManifests({ ...openManifestsRef.current, [key]: manifest })
+		handleEvent("manifest.open", event, { manifest })
 	}
 	const closeManifest = (event: unknown, manifest: Manifest) => {
-		const newManifestsOpen = Object.assign(openManifests.current, {})
-		delete newManifestsOpen[String(manifest.id)]
-		openManifests.current = newManifestsOpen
-		handleEvent("manifest.close", event, manifest)
+		const { [String(manifest.id)]: closed, ...rest } = openManifestsRef.current
+		if(!closed) return
+		updateOpenManifests(rest)
+		handleEvent("manifest.close", event, { manifest })
+	}
+	const openProvenance = (event?: unknown) => {
+		if(isProvenanceOpenRef.current) return
+		isProvenanceOpenRef.current = true
+		setIsProvenanceOpen(true)
+		handleEvent("provenance.open", event)
+	}
+	// Closes the explainer and open manifests with it, reporting each with the same event
+	const closeProvenance = (event?: unknown) => {
+		if(!isProvenanceOpenRef.current) return
+		isProvenanceOpenRef.current = false
+		setIsProvenanceOpen(false)
+		handleEvent("provenance.close", event)
+		closeExplainer(event)
+		Object.values(openManifestsRef.current).forEach(manifest => closeManifest(event, manifest))
 	}
 
 	return (
@@ -85,8 +96,8 @@ const UiProvider = ({
 				imageAttrs,
 				isProvenanceOpen,
 				isExplainerOpen,
-				openManifests: openManifests.current,
-				setElem,
+				openManifests,
+				setElem: setElemAndRef,
 				setMapOptions,
 				openProvenance,
 				closeProvenance,
@@ -94,6 +105,7 @@ const UiProvider = ({
 				closeExplainer,
 				openManifest,
 				closeManifest,
+				handleEvent,
 				eventHandler,
 			}}
 		>

@@ -32,6 +32,8 @@ function ManifestDetailPrimary({ type, manifest }: ManifestDetailPrimaryProps) {
 
 	return (
 		<ManifestDetail
+			manifest={manifest}
+			detailKey={type}
 			title={getText(type, manifestTypeTextKey, mediaType)}
 			titleIcon={getManifestDetailIcon(type)}
 			value={formattedValue as string}

@@ -29,7 +29,7 @@
 	<div
 		class={classNames('ManifestSectionPrimaryDetails')}
 	>
-		{#each keys as key}
+		{#each keys as key (key)}
 			{#if key === 'generator'}
 				<ManifestDetailGenerator
 					manifest={manifest}

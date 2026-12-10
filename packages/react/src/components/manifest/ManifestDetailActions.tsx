@@ -15,12 +15,17 @@ function ManifestDetailActions({ manifest }: ManifestDetailActionsProps) {
 
 	return (
 		<ManifestDetail
+			manifest={manifest}
+			detailKey="actions"
 			title={getText('actions')}
 			titleIcon="actions"
 			trust={manifest.actions?.trust}
-			prompt={{ show: getText('actions', 'list', 'show'), hide: getText('actions', 'list', 'hide') }}
-			className={classNames('ManifestDetailActions')}
 			value={getText('actions', actionsIncludeAi ? 'ai' : 'human')}
+			prompt={{
+				show: getText('actions', 'list', 'show'),
+				hide: getText('actions', 'list', 'hide')
+			}}
+			className={classNames('ManifestDetailActions')}
 		>
 			<ul
 				className={classNames('ManifestDetailActionsList')}
@@ -28,6 +33,7 @@ function ManifestDetailActions({ manifest }: ManifestDetailActionsProps) {
 				{actions.map((action, index) =>
 					<ManifestDetailActionsItem
 						key={index}
+						manifest={manifest}
 						action={action}
 					/>
 				)}

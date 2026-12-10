@@ -16,6 +16,7 @@ const ProvenanceExplainer = () => {
 	return (
 		<div
 			className={classNames('ProvenanceExplainer')}
+			data-syw-link='explainer'
 		>
 			<Collapse
 				open={isExplainerOpen}

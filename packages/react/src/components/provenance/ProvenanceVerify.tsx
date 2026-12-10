@@ -12,6 +12,7 @@ const ProvenanceVerify = () => {
 	return (
 		<div
 			className={classNames('ProvenanceVerify')}
+			data-syw-link='verify'
 		>
 			{getText('verify', 'pre')}&nbsp;
 			<a

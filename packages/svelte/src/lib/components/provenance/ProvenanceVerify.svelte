@@ -14,7 +14,10 @@
 	const verifyUrl = $derived(getVerifyUrl($src ?? ''))
 </script>
 
-<div class={classNames('ProvenanceVerify')}>
+<div
+	class={classNames('ProvenanceVerify')}
+	data-syw-link='verify'
+>
 	{getText($locale, 'verify', 'pre')}
 	<a
 		href={verifyUrl}

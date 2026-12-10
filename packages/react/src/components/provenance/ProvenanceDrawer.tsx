@@ -8,11 +8,9 @@ const ProvenanceDrawer = ({
 	direction
 }: ProvenanceDrawerProps) => {
 	const {
-		isExplainerOpen,
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
-		closeExplainer
 	} = useUiContext()
 	const { getText } = useI18nContext()
 	const { mediaType } = useDataContext()
@@ -22,7 +20,6 @@ const ProvenanceDrawer = ({
 			openProvenance(event)
 		} else {
 			closeProvenance(event)
-			closeExplainer(event)
 		}
 	}
 

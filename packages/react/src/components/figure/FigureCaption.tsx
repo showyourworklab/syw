@@ -7,6 +7,7 @@ const FigureCaption = () => {
 	return caption || byline ? (
 		<figcaption
 			className={classNames('FigureCaption')}
+			data-syw-link='caption'
 		>
 			<div
 				className={classNames('FigureCaptionInner')}

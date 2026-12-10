@@ -1,14 +1,13 @@
 import { getContext, setContext } from 'svelte'
 import { writable, get } from 'svelte/store'
 import { MediaQuery } from 'svelte/reactivity'
-import type { HTMLImgAttributes } from 'svelte/elements'
 import { MEDIA_QUERIES, VARIANT_DEFAULT } from 'syw-common/constants/ui'
-import type { Manifest } from 'syw-common/types/data'
-import type { MapOptions, MediaQueryKey, UiEventData, UiEventHandler, Variant } from 'syw-common/types/ui'
+import { SywEvent, reportEvent } from 'syw-common/helpers/ui'
+import type { Manifest, MediaData } from 'syw-common/types/data'
+import type { ImageAttrs } from '$lib/types.js'
+import type { MapOptions, MediaQueryKey, EventDetail, EventHandler, EventType, Variant } from 'syw-common/types/ui'
 
 const UI_CONTEXT_KEY = Symbol('ui')
-
-export type SywImageAttrs = Omit<HTMLImgAttributes, 'src' | 'alt'>
 
 /**
  * Whether a named media query currently matches, read from its current value
@@ -17,16 +16,16 @@ export type SywImageAttrs = Omit<HTMLImgAttributes, 'src' | 'alt'>
  */
 export const useMediaQuery = (key: MediaQueryKey) => new MediaQuery(MEDIA_QUERIES[key], false)
 
-export default function createUiStore(initialImageAttrs: SywImageAttrs = {}) {
+export default function createUiStore(initialImageAttrs: ImageAttrs = {}, getData: () => MediaData) {
 
 	const elem = writable<HTMLElement | null>(null)
 	const variant = writable<Variant | string>(VARIANT_DEFAULT)
 	const mapOptions = writable<MapOptions>(null)
-	const imageAttrs = writable<SywImageAttrs>(initialImageAttrs)
+	const imageAttrs = writable<ImageAttrs>(initialImageAttrs)
 	const isProvenanceOpen = writable(false)
 	const isExplainerOpen = writable(false)
 	const openManifests = writable<Record<string, Manifest>>({})
-	const eventHandler = writable<UiEventHandler | null>(null)
+	const eventHandler = writable<EventHandler | null>(null)
 
 	const setElem = (value: HTMLElement | null) => {
 		elem.set(value)
@@ -40,28 +39,16 @@ export default function createUiStore(initialImageAttrs: SywImageAttrs = {}) {
 		mapOptions.set(value)
 	}
 
-	const setImageAttrs = (value: SywImageAttrs) => {
+	const setImageAttrs = (value: ImageAttrs) => {
 		imageAttrs.set(value)
 	}
 
-	const handleEvent = (type: string, event: unknown, data?: UiEventData) => {
-		const eventHandlerFunc = get(eventHandler)
-		if(typeof eventHandlerFunc === "function") eventHandlerFunc(type, event as Event | null | undefined, data)
+	const handleEvent = (type: EventType, event: unknown, detail: EventDetail = {}) => {
+		const sywEvent = new SywEvent(type, { data: getData(), originalEvent: event, ...detail })
+		reportEvent(sywEvent, get(elem), get(eventHandler))
 	}
 
 	// Each open/close event is only reported when the state actually changes
-	const openProvenance = (event?: unknown) => {
-		if(get(isProvenanceOpen)) return
-		isProvenanceOpen.set(true)
-		handleEvent("provenance.open", event)
-	}
-	const closeProvenance = (event?: unknown) => {
-		if(!get(isProvenanceOpen)) return
-		isProvenanceOpen.set(false)
-		openManifests.set({})
-		handleEvent("provenance.close", event)
-	}
-
 	const openExplainer = (event?: unknown) => {
 		if(get(isExplainerOpen)) return
 		isExplainerOpen.set(true)
@@ -74,19 +61,33 @@ export default function createUiStore(initialImageAttrs: SywImageAttrs = {}) {
 	}
 
 	const openManifest = (event: unknown, manifest: Manifest) => {
-		const newOpenManifests = Object.assign(get(openManifests), {})
-		newOpenManifests[String(manifest.id)] = manifest
-		openManifests.set(newOpenManifests)
-		handleEvent("manifest.open", event, manifest)
+		const key = String(manifest.id)
+		if(key in get(openManifests)) return
+		openManifests.set({ ...get(openManifests), [key]: manifest })
+		handleEvent("manifest.open", event, { manifest })
 	}
 	const closeManifest = (event: unknown, manifest: Manifest) => {
-		const newOpenManifests = Object.assign(get(openManifests), {})
-		delete newOpenManifests[String(manifest.id)]
-		openManifests.set(newOpenManifests)
-		handleEvent("manifest.close", event, manifest)
+		const { [String(manifest.id)]: closed, ...rest } = get(openManifests)
+		if(!closed) return
+		openManifests.set(rest)
+		handleEvent("manifest.close", event, { manifest })
 	}
 
-	const setEventHandler = (val: UiEventHandler | null) => {
+	const openProvenance = (event?: unknown) => {
+		if(get(isProvenanceOpen)) return
+		isProvenanceOpen.set(true)
+		handleEvent("provenance.open", event)
+	}
+	// Closes the explainer and open manifests with it, reporting each with the same event
+	const closeProvenance = (event?: unknown) => {
+		if(!get(isProvenanceOpen)) return
+		isProvenanceOpen.set(false)
+		handleEvent("provenance.close", event)
+		closeExplainer(event)
+		Object.values(get(openManifests)).forEach(manifest => closeManifest(event, manifest))
+	}
+
+	const setEventHandler = (val: EventHandler | null) => {
 		eventHandler.set(val)
 	}
 

@@ -2,10 +2,10 @@ import { createContext, useContext } from 'react'
 import type { MutableRefObject } from 'react'
 import { VARIANT_DEFAULT } from 'syw-common/constants/ui';
 import type { Manifest } from 'syw-common/types/data'
-import type { UiState, UiEventHandler } from 'syw-common/types/ui'
-import type { SywImageAttrs } from '../types'
+import type { UiState, EventDetail, EventHandler, EventType } from 'syw-common/types/ui'
+import type { ImageAttrs } from '../types'
 
-interface UiContextValue extends UiState<SywImageAttrs> {
+interface UiContextValue extends UiState<ImageAttrs> {
 	setElem: (elem: HTMLElement | null) => void
 	setMapOptions: (options: Record<string, unknown> | null) => void
 	openProvenance: (event?: unknown) => void
@@ -14,7 +14,8 @@ interface UiContextValue extends UiState<SywImageAttrs> {
 	closeExplainer: (event?: unknown) => void
 	openManifest: (event: unknown, manifest: Manifest) => void
 	closeManifest: (event: unknown, manifest: Manifest) => void
-	eventHandler: MutableRefObject<UiEventHandler | null>
+	handleEvent: (type: EventType, event: unknown, detail?: EventDetail) => void
+	eventHandler: MutableRefObject<EventHandler | null>
 }
 
 const UiContext = createContext<UiContextValue>({
@@ -33,6 +34,7 @@ const UiContext = createContext<UiContextValue>({
 	closeExplainer: () => {},
 	openManifest: () => {},
 	closeManifest: () => {},
+	handleEvent: () => {},
 	eventHandler: { current: null },
 });
 

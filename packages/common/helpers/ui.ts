@@ -1,5 +1,6 @@
-import type { Manifest, ManifestAction } from '#types/data'
-import type { ManifestDetailIconKey, SywIconType } from '#types/ui'
+import type { Manifest, ManifestAction, MediaData } from '#types/data'
+import type { ManifestDetailIconKey, EventDetail, EventHandler, EventType, SywEvent as SywEventFields, SywIconType, LinkKey } from '#types/ui'
+import type { ManifestContentTabKey, ManifestDetailKey } from '#types/components'
 import { MANIFEST_ACTIONS_HIDDEN, MANIFEST_PREVIEW_TITLE_KEYS, VIEWPORT_NEAR_MARGIN, SYW_ICONS } from '#constants/ui'
 import { getObjectValue } from '#helpers/utils'
 
@@ -13,7 +14,12 @@ interface A11yClickEvent {
  * @param arr
  * @returns
  */
-export const classNames = (...arr: (string | false | null | undefined)[]) => arr.filter((c): c is string => Boolean(c)).map(c => c.startsWith(`Syw-`) ? c : `Syw-${c}`).join(' ')
+export const classNames = (...arr: (string | false | null | undefined)[]) =>
+	arr.filter((c): c is string =>
+		Boolean(c)
+	).map(c =>
+		c.startsWith(`Syw-`) ? c : `Syw-${c}`
+	).join(' ')
 
 /**
  * Handles a11y "clicks" with focused enter or space presses
@@ -129,7 +135,7 @@ export const getDomEvent = (event: unknown): Event | undefined => {
 }
 
 /**
- * Remembers the latest DOM event inside a modal, popover or drawer, since Ark UI's onOpenChange doesn't include one.
+ * Remembers the latest DOM event inside a modal, popover, drawer or tab list, since Ark UI's onOpenChange and onValueChange don't include one.
  * Record from the close button click, Escape, outside interactions and pointer down (drawer swipes), then take it in onOpenChange
  * @function
  * @return Functions to record an event and take (and clear) the latest one
@@ -145,5 +151,88 @@ export const createOpenChangeEvents = () => {
 			latest = undefined
 			return event
 		},
+	}
+}
+
+/**
+ * Creates the SywEvent passed to onEvent, with the browser event behind it as originalEvent
+ * @param type - Event type
+ * @param init.data - The media and its C2PA data
+ * @param init.originalEvent - Framework or DOM event behind the change, if any
+ * @param init.manifest - The manifest, for manifest.* and identity link events, reported as its index in data.manifests
+ * @param init.action - The action, for manifest.action.* events, reported as its index in the manifest's actions
+ */
+export class SywEvent extends Event implements SywEventFields {
+	declare readonly type: EventType
+	readonly data: MediaData
+	readonly originalEvent?: Event
+	readonly manifestIndex?: number
+	readonly actionIndex?: number
+	readonly tabKey?: ManifestContentTabKey
+	readonly detailKey?: ManifestDetailKey
+	readonly href?: string
+	readonly linkKey?: LinkKey
+
+	constructor(type: EventType, { data, originalEvent, manifest, action, tabKey, detailKey, href, linkKey }: { data: MediaData, originalEvent?: unknown } & EventDetail) {
+		super(type)
+		this.data = data
+		const domEvent = getDomEvent(originalEvent)
+		if(domEvent) this.originalEvent = domEvent
+		if(manifest) this.manifestIndex = data.manifests.indexOf(manifest)
+		if(manifest && action) this.actionIndex = manifest.actions?.value.indexOf(action)
+		if(tabKey) this.tabKey = tabKey
+		if(detailKey) this.detailKey = detailKey
+		if(href) this.href = href
+		if(linkKey) this.linkKey = linkKey
+	}
+}
+
+/**
+ * Dispatches a SywEvent on the embed's root element, without bubbling, then passes it to the app's event handler
+ * @function
+ * @param event - Event to report
+ * @param elem - The embed's root element
+ * @param handler - The app's onEvent handler
+ */
+export const reportEvent = (event: SywEvent, elem: HTMLElement | null | undefined, handler: EventHandler | null | undefined) => {
+	elem?.dispatchEvent(event)
+	if(typeof handler !== 'function') return
+	// An error thrown by the app's handler shouldn't break the component
+	try {
+		handler(event)
+	} catch (error) {
+		console.error(error)
+	}
+}
+
+/**
+ * Reports clicks on links inside the embed, including middle clicks and links in rendered markdown.
+ * The link's area comes from data-syw-link on it or a wrapper, its manifest from data-syw-manifest-index
+ * @function
+ * @param elem - The embed's root element
+ * @param onLinkClick - Called with the click and the link's href, area and manifest index
+ * @return Function to stop observing
+ */
+export const observeLinkClicks = (
+	elem: HTMLElement,
+	onLinkClick: (event: MouseEvent, link: { href: string, linkKey?: LinkKey, manifestIndex?: number }) => void
+) => {
+	const handleClick = (event: MouseEvent) => {
+		if(event.type === 'auxclick' && event.button !== 1) return
+		const link = (event.target as Element | null)?.closest?.('a[href]')
+		if(!link || !elem.contains(link)) return
+		const linkKey = link.closest('[data-syw-link]')?.getAttribute('data-syw-link') as LinkKey | null
+		const manifestIndex = link.closest('[data-syw-manifest-index]')?.getAttribute('data-syw-manifest-index')
+		onLinkClick(event, {
+			href: (link as HTMLAnchorElement).href,
+			...(linkKey ? { linkKey } : {}),
+			...(manifestIndex ? { manifestIndex: Number(manifestIndex) } : {}),
+		})
+	}
+	elem.addEventListener('click', handleClick)
+	elem.addEventListener('auxclick', handleClick)
+	return () => {
+		elem.removeEventListener('click', handleClick)
+		elem.removeEventListener('auxclick', handleClick)
 	}
 }

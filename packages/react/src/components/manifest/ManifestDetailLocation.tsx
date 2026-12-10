@@ -21,6 +21,8 @@ function ManifestDetailLocation({ manifest }: ManifestDetailLocationProps) {
 
 	return (
 		<ManifestDetail
+			manifest={manifest}
+			detailKey="location"
 			title={getText('location', 'coordinates')}
 			titleIcon="location"
 			className={classNames('ManifestDetailLocation')}

@@ -9,7 +9,6 @@
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
-		closeExplainer
 	} = getUiContext()
 	const { locale, getText } = getI18nContext()
 	const { mediaType } = getDataContext()
@@ -19,7 +18,6 @@
 			openProvenance(event)
 		} else {
 			closeProvenance(event)
-			closeExplainer(event)
 		}
 	}
 

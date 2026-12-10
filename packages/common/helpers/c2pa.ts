@@ -321,7 +321,11 @@ export const getCawgIdentityAccounts = (data: C2paManifest | null | undefined): 
 		.flatMap(i =>
 			// Leaves out other schemes (i.e. javascript:) so the link is safe to open
 			i?.type === CAWG_VERIFIED_IDENTITY_TYPES.SOCIAL_MEDIA && i.username && i.uri && /^https?:\/\//i.test(i.uri)
-				? [{ username: i.username, provider: i.provider?.name ?? null, uri: i.uri }]
+				? [{
+					username: i.username,
+					provider: i.provider?.name ?? null,
+					uri: i.uri
+				}]
 				: []
 		)
 

@@ -12,6 +12,8 @@ function ManifestDetailGenerator({ manifest }: ManifestDetailGeneratorProps) {
 
 	return (
 		<ManifestDetail
+			manifest={manifest}
+			detailKey='generator'
 			title={getText('generator', typeKey)}
 			titleIcon={typeKey}
 			value={manifest.generator.value.map((entry, index) =>
@@ -21,7 +23,7 @@ function ManifestDetailGenerator({ manifest }: ManifestDetailGeneratorProps) {
 				>
 					{entry.icon ?
 						<img
-							alt=""
+							alt=''
 							src={entry.icon}
 							className={classNames('ManifestDetailGeneratorIcon')}
 						/>

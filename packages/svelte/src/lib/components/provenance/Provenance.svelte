@@ -7,9 +7,9 @@
 	import Manifest from '$lib/components/manifest/Manifest.svelte'
     import ProvenanceExplainer from '$lib/components/provenance/ProvenanceExplainer.svelte';
     import ProvenanceExplainerToggle from '$lib/components/provenance/ProvenanceExplainerToggle.svelte';
-    import ProvenanceVerify from '$lib/components/provenance/ProvenanceVerify.svelte';
     import ProvenanceLoading from '$lib/components/provenance/ProvenanceLoading.svelte';
     import ProvenanceEmpty from '$lib/components/provenance/ProvenanceEmpty.svelte';
+    // import ProvenanceVerify from '$lib/components/provenance/ProvenanceVerify.svelte';
 
 	const { phase, src, manifests } = getDataContext();
 	const { isProvenanceOpen } = getUiContext();
@@ -30,7 +30,7 @@
 			class={classNames('ProvenanceList')}
 		>
 			{#key $manifests}
-				{#each $manifests as manifest, index}
+				{#each $manifests as manifest, index (index)}
 					<Manifest
 						manifest={manifest}
 						previewRef={index === 0 ? (el) => firstPreviewEl = el : null}
