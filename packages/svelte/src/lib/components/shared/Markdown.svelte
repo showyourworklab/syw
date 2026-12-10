@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte'
 	import { classNames } from 'syw-common/helpers/ui'
 	import { convertMarkupToSafeHtml, convertMarkupToText } from 'syw-common/helpers/markdown'
 	import type { MarkdownProps } from 'syw-common/types/components'
@@ -10,7 +11,7 @@
 	}: Pick<MarkdownProps, 'content'> & { tag?: string, class?: string | null } = $props()
 
 	let mounted = $state(false)
-	$effect(() => {
+	onMount(() => {
 		mounted = true
 	})
 
@@ -24,6 +25,7 @@
 		this={tag}
 		class={classNames('Markdown', className)}
 	>
+		<!-- eslint-disable-next-line svelte/no-at-html-tags -- sanitized by convertMarkupToSafeHtml -->
 		{@html html}
 	</svelte:element>
 {:else if text}

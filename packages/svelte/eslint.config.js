@@ -1,11 +1,13 @@
 import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
+import ts from 'typescript-eslint';
+import svelteConfig from './svelte.config.js';
 
-/** @type {import('eslint').Linter.FlatConfig[]} */
-export default [
+export default ts.config(
 	js.configs.recommended,
-	...svelte.configs['flat/recommended'],
+	...ts.configs.recommended,
+	...svelte.configs.recommended,
 	{
 		languageOptions: {
 			globals: {
@@ -15,6 +17,23 @@ export default [
 		}
 	},
 	{
+		rules: {
+			// Links here are external, not SvelteKit routes
+			'svelte/no-navigation-without-resolve': 'off'
+		}
+	},
+	{
+		files: ['**/*.svelte', '**/*.svelte.ts', '**/*.svelte.js'],
+		languageOptions: {
+			parserOptions: {
+				projectService: true,
+				extraFileExtensions: ['.svelte'],
+				parser: ts.parser,
+				svelteConfig
+			}
+		}
+	},
+	{
 		ignores: ['build/', '.svelte-kit/', 'dist/']
 	}
-];
+);
