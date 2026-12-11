@@ -14,6 +14,7 @@ export const DEMO_IMAGES: DemoImage[] = [
 	{
 		// src: 'https://showyourworklab.github.io/c2pa-images/leica-nora-12.jpg',
 		src: 'https://showyourworklab.github.io/c2pa-images/leica-nora-12-signed.jpg',
+		// src: 'https://showyourworklab.github.io/c2pa-images/leica-nora-syria-6-signed.jpg',
 		// src: 'https://storage.googleapis.com/ba_c2pa_lagring/leica-nora-syria-6-signed.jpg',
 		title: {
 			en_US: 'Viking row (Leica)',
