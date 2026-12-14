@@ -2,11 +2,12 @@ import { createC2pa } from '@contentauth/c2pa-web'
 import type { Reader, C2pa, Config, Settings } from '@contentauth/c2pa-web'
 import type { Manifest as C2paManifest, ManifestAssertion, ManifestStore, Action } from '@contentauth/c2pa-types'
 import { C2PA_ACTIONS, C2PA_INGREDIENT_RELATIONSHIPS, C2PA_WEB_WASM_CDN_URL } from '#constants/c2pa'
-import { getLegacyTrustSettings, getTrustListSettings, isFullyTrusted } from '#helpers/trust'
+import { getFallbackTrustSettings, getTrustListSettings, isFullyTrusted } from '#helpers/trust'
+import { FALLBACK_TRUST_KEYS } from '#constants/data'
 import { CAWG_IDENTITY_LABEL, CAWG_VERIFIED_IDENTITY_TYPES, TRUST_LIST_SCOPES } from '#constants/trust'
 import { getIptcDigitalSourceTypeKey, isIptcDigitalSourceTypeAi, isIptcDigitalSourceTypeAiComposite, isIptcDigitalSourceTypeCamera } from '#helpers/iptc'
 import type { C2paOptions } from '#types/c2pa'
-import type { ManifestIdentityAccount, ManifestTypeIptc } from '#types/data'
+import type { FallbackTrustKey, ManifestIdentityAccount, ManifestTypeIptc } from '#types/data'
 
 /////////////// Initialize ///////////////
 
@@ -85,19 +86,28 @@ export const readC2paFromBlob = async (c2pa: C2pa, blob: Blob, mimeType: string,
 }
 
 /**
- * Reads C2PA data again with legacy trust lists, when it isn't trusted by the other lists
+ * Reads C2PA data again with the trust lists of each fallback trust level in order, until a read is fully trusted
  * @async
  * @param c2pa - C2PA instance
  * @param blob - Fetched media file
  * @param mimeType - MIME type of the fetched file
- * @param manifestStore - Manifest store read without legacy trust lists
- * @return Manifest store read with legacy trust lists
+ * @param manifestStore - Manifest store read with the official trust lists
+ * @return Manifest stores read with the trust lists of each fallback trust level that was checked
  */
-export const readLegacyManifestStore = async (c2pa: C2pa, blob: Blob, mimeType: string, manifestStore: ManifestStore | null | undefined) => {
-	if(!manifestStore || isFullyTrusted(manifestStore)) return null
-	const { manifestStore: legacyManifestStore, reader } = await readC2paFromBlob(c2pa, blob, mimeType, await getLegacyTrustSettings())
-	await reader?.free()
-	return legacyManifestStore ?? null
+export const readFallbackManifestStores = async (c2pa: C2pa, blob: Blob, mimeType: string, manifestStore: ManifestStore | null | undefined) => {
+	const manifestStores: Partial<Record<FallbackTrustKey, ManifestStore>> = {}
+	let lastManifestStore = manifestStore
+	for(const level of FALLBACK_TRUST_KEYS) {
+		if(!lastManifestStore || isFullyTrusted(lastManifestStore)) break
+		const settings = await getFallbackTrustSettings(level)
+		if(!Object.keys(settings).length) continue
+		const { manifestStore: fallbackManifestStore, reader } = await readC2paFromBlob(c2pa, blob, mimeType, settings)
+		await reader?.free()
+		if(!fallbackManifestStore) continue
+		manifestStores[level] = fallbackManifestStore
+		lastManifestStore = fallbackManifestStore
+	}
+	return manifestStores
 }
 
 /////////////// Actions ///////////////

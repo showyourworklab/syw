@@ -1,9 +1,9 @@
 import type { Settings } from '@contentauth/c2pa-web'
 import type { Manifest as C2paManifest, ManifestStore, StatusCodes, ValidationStatus } from '@contentauth/c2pa-types'
-import { DETAIL_TRUST_KEYS, DETAIL_TRUST_ORDER, INTEGRITY_KEYS, TRUST_KEYS } from '#constants/data'
+import { DETAIL_TRUST_KEYS, DETAIL_TRUST_ORDER, FALLBACK_TRUST_KEYS, INTEGRITY_KEYS, TRUST_KEYS } from '#constants/data'
 import { TRUST_LIST_FETCH_TIMEOUT, TRUST_LIST_SCOPES, TRUST_LIST_REQUESTS_KEY, TRUST_LIST_SOURCES, TRUST_LIST_TYPES, EXPIRED_CODES, TIMESTAMP_CODES, TRUSTED_CODES, UNTRUSTED_CODES } from '#constants/trust'
-import type { ManifestValidation, TrustListScope, TrustListSettings, TrustListSource, TrustListType } from '#types/trust'
-import type { DetailTrust, DetailTrustKey } from '#types/data'
+import type { FallbackStatusCodes, ManifestValidation, TrustListScope, TrustListSettings, TrustListSource, TrustListType } from '#types/trust'
+import type { DetailTrust, DetailTrustKey, FallbackTrustKey } from '#types/data'
 
 /**
  * Gets the page-wide map of trust list requests
@@ -16,6 +16,19 @@ const getTrustListRequests = (): Map<string, Promise<string>> => {
 }
 
 /**
+ * Fetches a remote trust list as it is published
+ * @async
+ * @param url - Trust list URL
+ * @return Raw trust list contents
+ * @throws If the request fails or times out
+ */
+export const fetchRawTrustList = async (url: string): Promise<string> => {
+	const response = await fetch(url, { signal: AbortSignal.timeout(TRUST_LIST_FETCH_TIMEOUT) })
+	if(!response.ok) throw new Error(`${response.status} ${url}`)
+	return response.text()
+}
+
+/**
  * Fetches a remote trust list
  * @async
  * @param url - Trust list URL
@@ -24,9 +37,17 @@ const getTrustListRequests = (): Map<string, Promise<string>> => {
  * @throws If the request fails or times out
  */
 export const fetchTrustListContents = async (url: string, type: TrustListType): Promise<string> => {
-	const response = await fetch(url, { signal: AbortSignal.timeout(TRUST_LIST_FETCH_TIMEOUT) })
-	if(!response.ok) throw new Error(`${response.status} ${url}`)
-	return cleanTrustList(await response.text(), type)
+	return cleanTrustList(await fetchRawTrustList(url), type)
+}
+
+/**
+ * Imports a trust list's bundled copy
+ * @async
+ * @param fallback - Import of the bundled copy
+ * @return Bundled trust list contents, empty if it has none or it fails to load
+ */
+export const importTrustList = (fallback: TrustListSource['fallback']): Promise<string> => {
+	return fallback ? fallback().then(({ default: list }) => list).catch(() => '') : Promise.resolve('')
 }
 
 /**
@@ -34,16 +55,16 @@ export const fetchTrustListContents = async (url: string, type: TrustListType): 
  * @async
  * @param url - Trust list URL
  * @param type - Trust list type
- * @param fallback - Bundled trust list contents
+ * @param fallback - Import of the bundled copy
  * @return Trust list contents
  */
-export const fetchTrustList = (url: string, type: TrustListType, fallback: string): Promise<string> => {
+export const fetchTrustList = (url: string, type: TrustListType, fallback: TrustListSource['fallback']): Promise<string> => {
 	const requests = getTrustListRequests()
 	let request = requests.get(url)
 	if(!request) {
 		request = fetchTrustListContents(url, type)
-			.then(contents => contents || fallback)
-			.catch(() => fallback)
+			.catch(() => '')
+			.then(contents => contents || importTrustList(fallback))
 		requests.set(url, request)
 	}
 	return request
@@ -56,7 +77,7 @@ export const fetchTrustList = (url: string, type: TrustListType, fallback: strin
  * @return Trust list contents
  */
 export const getTrustList = (source: TrustListSource): Promise<string> => {
-	return source.url ? fetchTrustList(source.url, source.type, source.fallback) : Promise.resolve(source.fallback)
+	return source.url ? fetchTrustList(source.url, source.type, source.fallback) : importTrustList(source.fallback)
 }
 
 /**
@@ -64,12 +85,12 @@ export const getTrustList = (source: TrustListSource): Promise<string> => {
  * @async
  * @param scope - Trust list scope
  * @param type - Trust list type
- * @param legacy - Whether to get legacy trust lists instead of the others
+ * @param level - Fallback trust level of the lists, or none for the official lists
  * @return Joined trust list contents
  */
-export const getTrustListsByType = async (scope: TrustListScope, type: TrustListType, legacy = false): Promise<string> => {
+export const getTrustListsByType = async (scope: TrustListScope, type: TrustListType, level?: FallbackTrustKey): Promise<string> => {
 	const sources = (Object.values(TRUST_LIST_SOURCES) as TrustListSource[])
-		.filter(source => source.scopes.includes(scope) && source.type === type && Boolean(source.legacy) === legacy)
+		.filter(source => source.scopes.includes(scope) && source.type === type && source.level === level)
 	const lists = await Promise.all(sources.map(getTrustList))
 	return joinTrustLists(lists, type)
 }
@@ -89,18 +110,19 @@ export const getTrustListSettings = async (scope: TrustListScope, overrides: Tru
 }
 
 /**
- * Gets settings that add the legacy trust lists, to be merged over the C2PA instance's settings
+ * Gets settings that add the trust lists of a fallback trust level, to be merged over the C2PA instance's settings
  * @async
- * @return Settings for a legacy trust read
+ * @param level - Fallback trust level
+ * @return Settings for a fallback trust read, empty when the level has no lists
  */
-export const getLegacyTrustSettings = async (): Promise<Settings> => {
+export const getFallbackTrustSettings = async (level: FallbackTrustKey): Promise<Settings> => {
 	const entries = await Promise.all(Object.values(TRUST_LIST_SCOPES).map(async scope => {
 		const lists = await Promise.all(Object.values(TRUST_LIST_TYPES).map(async type =>
-			[type, await getTrustListsByType(scope, type, true)] as const
+			[type, await getTrustListsByType(scope, type, level)] as const
 		))
 		return [scope, Object.fromEntries(lists.filter(([, value]) => value.length > 0))] as const
 	}))
-	// Leave out scopes without legacy lists, like CAWG, so they keep the C2PA instance's settings
+	// Leave out scopes without lists of the level, like CAWG, so they keep the C2PA instance's settings
 	return Object.fromEntries(entries.filter(([, value]) => Object.keys(value).length > 0))
 }
 
@@ -108,12 +130,12 @@ export const getLegacyTrustSettings = async (): Promise<Settings> => {
  * Gets a manifest's validation from its status codes
  * @function
  * @param statusCodes - Status codes of the manifest
- * @param legacyStatusCodes - Status codes of the manifest with legacy trust lists
+ * @param fallbackStatusCodes - Status codes of the manifest with the trust lists of each fallback trust level
  * @return Manifest validation
  */
 export const getManifestValidation = (
 	statusCodes: Pick<StatusCodes, 'success' | 'failure'> | null,
-	legacyStatusCodes: Pick<StatusCodes, 'success' | 'failure'> | null = null
+	fallbackStatusCodes: FallbackStatusCodes<Pick<StatusCodes, 'success'>> = {}
 ): ManifestValidation => {
 	if(!statusCodes) return { integrity: INTEGRITY_KEYS.UNAVAILABLE, signer: null }
 	// An untrusted signer doesn't change whether the details match what was signed
@@ -125,29 +147,28 @@ export const getManifestValidation = (
 		// An expired certificate can't be trusted, even if it's on a trust list
 		signer: statusCodes.failure.some(({ code }) => code === EXPIRED_CODES.CLAIM)
 			? TRUST_KEYS.UNTRUSTED_EXPIRED
-			: getTrust(TRUSTED_CODES.CLAIM, statusCodes, legacyStatusCodes),
+			: getTrust(TRUSTED_CODES.CLAIM, statusCodes, fallbackStatusCodes),
 	}
 }
 
 /**
  * Gets how far a certificate is trusted from its trusted status code
- * The legacy read has more trust lists, so it decides anything the first read didn't trust
+ * Fallback reads have more trust lists, so the earliest one that trusts it decides anything the first read didn't trust
  * @function
  * @param code - Status code of the trusted certificate (i.e. signingCredential.trusted)
  * @param statusCodes - Status codes of the manifest
- * @param legacyStatusCodes - Status codes of the manifest with legacy trust lists
+ * @param fallbackStatusCodes - Status codes of the manifest with the trust lists of each fallback trust level
  * @return Trust key
  */
 export const getTrust = (
 	code: string,
 	statusCodes: Pick<StatusCodes, 'success'> | null,
-	legacyStatusCodes: Pick<StatusCodes, 'success'> | null = null
-): typeof TRUST_KEYS.TRUSTED | typeof TRUST_KEYS.TRUSTED_LEGACY | typeof TRUST_KEYS.UNTRUSTED => {
-	const hasSuccess = (codes: Pick<StatusCodes, 'success'> | null) =>
+	fallbackStatusCodes: FallbackStatusCodes<Pick<StatusCodes, 'success'>> = {}
+): typeof TRUST_KEYS.TRUSTED | FallbackTrustKey | typeof TRUST_KEYS.UNTRUSTED => {
+	const hasSuccess = (codes: Pick<StatusCodes, 'success'> | null | undefined) =>
 		Boolean(codes?.success.some(status => status.code === code))
-	return hasSuccess(statusCodes) ? TRUST_KEYS.TRUSTED
-		: hasSuccess(legacyStatusCodes) ? TRUST_KEYS.TRUSTED_LEGACY
-		: TRUST_KEYS.UNTRUSTED
+	if(hasSuccess(statusCodes)) return TRUST_KEYS.TRUSTED
+	return FALLBACK_TRUST_KEYS.find(level => hasSuccess(fallbackStatusCodes[level])) ?? TRUST_KEYS.UNTRUSTED
 }
 
 /**
@@ -163,14 +184,14 @@ export const isManifestValid = (validation: ManifestValidation | null | undefine
  * Gets the source of a manifest's signing time from its time-stamp status codes
  * @function
  * @param statusCodes - Status codes of the manifest
- * @param legacyStatusCodes - Status codes of the manifest with legacy trust lists
+ * @param fallbackStatusCodes - Status codes of the manifest with the trust lists of each fallback trust level
  * @return Trust key, or null when the signature has no time-stamp or it failed validation
  */
 export const getSignedTimestampSource = (
 	statusCodes: StatusCodes | null,
-	legacyStatusCodes: StatusCodes | null = null
+	fallbackStatusCodes: FallbackStatusCodes<StatusCodes> = {}
 ): DetailTrustKey | null => {
-	const hasCode = (codes: StatusCodes | null, code: string) => Boolean(
+	const hasCode = (codes: StatusCodes | null | undefined, code: string) => Boolean(
 		codes && [
 			...codes.success,
 			...codes.informational,
@@ -182,12 +203,13 @@ export const getSignedTimestampSource = (
 	const isInvalid = statusCodes?.failure.some(({ code }) =>
 		TIMESTAMP_CODES.INVALID.includes(code)
 	)
+	const fallbackLevel = FALLBACK_TRUST_KEYS.find(level => hasCode(fallbackStatusCodes[level], TIMESTAMP_CODES.TRUSTED))
 	if(!statusCodes || isInvalid) {
 		return null
 	} else if(hasCode(statusCodes, TIMESTAMP_CODES.TRUSTED)) {
 		return DETAIL_TRUST_KEYS.TRUSTED
-	} else if(hasCode(legacyStatusCodes, TIMESTAMP_CODES.TRUSTED)) {
-		return DETAIL_TRUST_KEYS.TRUSTED_LEGACY
+	} else if(fallbackLevel) {
+		return fallbackLevel
 	} else if(hasCode(statusCodes, TIMESTAMP_CODES.UNTRUSTED)) {
 		return DETAIL_TRUST_KEYS.UNTRUSTED
 	} else {
@@ -270,7 +292,7 @@ const mergeStatusCodes = (recorded: StatusCodes, deltas: StatusCodes): StatusCod
 }
 
 /**
- * Checks if every signature in a manifest store is trusted, so legacy trust lists don't need checking
+ * Checks if every signature in a manifest store is trusted, so fallback trust lists don't need checking
  * Ingredient results only list what changed since the ingredient was added, so an ingredient that isn't trusted has no trusted claim code rather than an untrusted one
  * @function
  * @param manifestStore - C2PA manifest store

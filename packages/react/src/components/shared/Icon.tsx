@@ -47,6 +47,7 @@ const LUCIDE_ICONS: Record<LucideIconType, LucideIcon> = {
 	// Trust
 	trusted: ShieldCheckIcon,
 	trusted_legacy: ShieldAlertIcon,
+	trusted_vendor: ShieldAlertIcon,
 	untrusted: ShieldAlertIcon,
 	untrusted_expired: ShieldAlertIcon,
 	reported: ShieldMinusIcon,

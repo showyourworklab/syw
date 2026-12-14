@@ -1,9 +1,9 @@
 import type { Reader, C2pa } from '@contentauth/c2pa-web'
-import type { Manifest as C2paManifest, ManifestAssertion } from '@contentauth/c2pa-types'
+import type { Manifest as C2paManifest, ManifestAssertion, StatusCodes } from '@contentauth/c2pa-types'
 import { VERIFY_BASE_URL } from '#constants/ui'
 import { C2PA_ACTIONS } from '#constants/c2pa'
-import { PHASE_KEYS, SYW_DATA_DEFAULT, DETAIL_TRUST_KEYS, DETAIL_TRUST_SOURCES, KNOWN_GENERATORS_BY_MANIFEST_TYPE, MANIFEST_TYPES, NON_EDITORIAL_MANIFEST_TYPES, MEDIA_TYPES, MEDIA_TYPE_EXTENSIONS_IMAGE, MEDIA_TYPE_EXTENSIONS_VIDEO } from '#constants/data'
-import { convertJumbfToBlobUrl, fetchMedia, getC2paActions, getAssertion, getAssertions, getCawgIdentityAccounts, getCawgIdentityName, getExifValue, getManifestIptc, getMetadataAssertion, isAssertionAttributed, getC2paChangeActions, hasC2paAction, isAiEditedManifest, isEditedManifest, readC2paFromBlob, readLegacyManifestStore, getSharedC2pa } from '#helpers/c2pa'
+import { PHASE_KEYS, SYW_DATA_DEFAULT, DETAIL_TRUST_KEYS, FALLBACK_TRUST_KEYS, DETAIL_TRUST_SOURCES, KNOWN_GENERATORS_BY_MANIFEST_TYPE, MANIFEST_TYPES, NON_EDITORIAL_MANIFEST_TYPES, MEDIA_TYPES, MEDIA_TYPE_EXTENSIONS_IMAGE, MEDIA_TYPE_EXTENSIONS_VIDEO } from '#constants/data'
+import { convertJumbfToBlobUrl, fetchMedia, getC2paActions, getAssertion, getAssertions, getCawgIdentityAccounts, getCawgIdentityName, getExifValue, getManifestIptc, getMetadataAssertion, isAssertionAttributed, getC2paChangeActions, hasC2paAction, isAiEditedManifest, isEditedManifest, readC2paFromBlob, readFallbackManifestStores, getSharedC2pa } from '#helpers/c2pa'
 import { EXPIRED_CODES, TRUSTED_CODES } from '#constants/trust'
 import { getAssertionStatusCodes, getManifestStatusCodes, getManifestValidation, getSignedTimestampSource, getTrust, getWeakestTrust, isManifestValid } from '#helpers/trust'
 import { applyManifestOverrides } from '#helpers/demo'
@@ -31,7 +31,7 @@ import type {
 	TrustKey,
 } from '#types/data'
 import type { ManifestOverride } from '#types/demo'
-import type { ManifestValidation } from '#types/trust'
+import type { FallbackStatusCodes, ManifestValidation } from '#types/trust'
 import type { C2paEventType } from '#types/ui'
 
 /////////////// Data ///////////////
@@ -63,10 +63,10 @@ export const prepareData = async ({ c2pa, src, mediaType: userMediaType, manifes
 		const mimeMediaType = getMediaTypeFromMimeType(mimeType)
 		if(!isUserMediaType) mediaType = resolveMediaType(src, mimeMediaType)
 		const { manifestStore, reader } = await readC2paFromBlob(c2pa, blob, mimeType)
-		const legacyManifestStore = await readLegacyManifestStore(c2pa, blob, mimeType, manifestStore)
+		const fallbackManifestStores = await readFallbackManifestStores(c2pa, blob, mimeType, manifestStore)
 		const activeManifest = manifestStore?.manifests?.[manifestStore.active_manifest ?? '']
 		if(!isUserMediaType) mediaType = resolveMediaType(src, mimeMediaType, getMediaTypeFromMimeType(activeManifest?.format))
-        const provenance = manifestStore ? { manifestStore, legacyManifestStore } : null
+        const provenance = manifestStore ? { manifestStore, fallbackManifestStores } : null
         const manifests = applyManifestOverrides(await prepareManifests({ provenance, reader }), manifestOverrides)
         const types = getTypes(manifests)
         data = {
@@ -376,8 +376,22 @@ export const getType = (manifest: C2paManifest | null | undefined): ManifestType
  */
 export const getValidation = (manifest: C2paManifest, provenance: C2paProvenance | null): ManifestValidation => {
 	const statusCodes = getManifestStatusCodes(manifest, provenance?.manifestStore)
-	const legacyStatusCodes = getManifestStatusCodes(manifest, provenance?.legacyManifestStore)
-	return getManifestValidation(statusCodes, legacyStatusCodes)
+	return getManifestValidation(statusCodes, getFallbackStatusCodes(manifest, provenance))
+}
+
+/**
+ * Gets a manifest's status codes from the read with the trust lists of each fallback trust level
+ * @function
+ * @param manifest - C2paManifest entry
+ * @param provenance - C2PA provenance
+ * @param label - Assertion label, to only get the status codes of that assertion
+ * @return Status codes by fallback trust level
+ */
+export const getFallbackStatusCodes = (manifest: C2paManifest, provenance: C2paProvenance | null, label?: string): FallbackStatusCodes<StatusCodes> => {
+	return Object.fromEntries(FALLBACK_TRUST_KEYS.map(level => {
+		const statusCodes = getManifestStatusCodes(manifest, provenance?.fallbackManifestStores?.[level])
+		return [level, label ? getAssertionStatusCodes(statusCodes, label) : statusCodes]
+	}))
 }
 
 /**
@@ -391,8 +405,7 @@ export const getValidation = (manifest: C2paManifest, provenance: C2paProvenance
 export const getTimestamp = (manifest: C2paManifest | null | undefined, provenance: C2paProvenance | null, signer: TrustKey | null | undefined): ManifestTimestamp | null => {
 	if(!manifest) return null
 	const statusCodes = getManifestStatusCodes(manifest, provenance?.manifestStore)
-	const legacyStatusCodes = getManifestStatusCodes(manifest, provenance?.legacyManifestStore)
-	const signedLevel = getSignedTimestampSource(statusCodes, legacyStatusCodes)
+	const signedLevel = getSignedTimestampSource(statusCodes, getFallbackStatusCodes(manifest, provenance))
 	const signedValue = signedLevel ? getIsoTimestampValue(manifest.signature_info?.time) : null
 	if(signedLevel && signedValue) {
 		return { value: signedValue, trust: { level: signedLevel, source: DETAIL_TRUST_SOURCES.TIMESTAMP } }
@@ -451,14 +464,13 @@ export const getIdentity = (manifest: C2paManifest | null | undefined, provenanc
 	if(!manifest || !identity) return null
 	// Only the assertion the name came from decides its trust
 	const statusCodes = getAssertionStatusCodes(getManifestStatusCodes(manifest, provenance?.manifestStore), identity.assertion.label)
-	const legacyStatusCodes = getAssertionStatusCodes(getManifestStatusCodes(manifest, provenance?.legacyManifestStore), identity.assertion.label)
 	return {
 		value: identity.name,
 		accounts: getCawgIdentityAccounts(manifest),
 		trust: {
 			level: statusCodes?.failure.some(({ code }) => code === EXPIRED_CODES.IDENTITY)
 				? DETAIL_TRUST_KEYS.UNTRUSTED_EXPIRED
-				: getTrust(TRUSTED_CODES.IDENTITY, statusCodes, legacyStatusCodes),
+				: getTrust(TRUSTED_CODES.IDENTITY, statusCodes, getFallbackStatusCodes(manifest, provenance, identity.assertion.label)),
 			source: DETAIL_TRUST_SOURCES.IDENTITY,
 		},
 	}

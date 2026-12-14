@@ -57,11 +57,19 @@ export const INTEGRITY_KEYS = {
 // Whether a manifest's signer or identity is on a trust list
 export const TRUST_KEYS = {
 	TRUSTED: 'trusted',
+	// Signer or identity is on the frozen interim trust list
 	TRUSTED_LEGACY: 'trusted_legacy',
+	// Signer or identity is on a trust list published by its own vendor, not recognized by C2PA or the CAI
+	TRUSTED_VENDOR: 'trusted_vendor',
 	UNTRUSTED: 'untrusted',
 	// Signing certificate has expired, without a trusted time-stamp showing it was valid when signed
 	UNTRUSTED_EXPIRED: 'untrusted_expired',
 } as const
+// Trust keys given by trust lists only checked when content isn't trusted by the official lists, from first to last checked
+export const FALLBACK_TRUST_KEYS = [
+	TRUST_KEYS.TRUSTED_LEGACY,
+	TRUST_KEYS.TRUSTED_VENDOR,
+] as const
 // How far a manifest detail can be trusted
 export const DETAIL_TRUST_KEYS = {
 	...TRUST_KEYS,
@@ -72,6 +80,7 @@ export const DETAIL_TRUST_KEYS = {
 export const DETAIL_TRUST_ORDER = [
 	DETAIL_TRUST_KEYS.TRUSTED,
 	DETAIL_TRUST_KEYS.TRUSTED_LEGACY,
+	DETAIL_TRUST_KEYS.TRUSTED_VENDOR,
 	DETAIL_TRUST_KEYS.UNTRUSTED,
 	DETAIL_TRUST_KEYS.UNTRUSTED_EXPIRED,
 	DETAIL_TRUST_KEYS.REPORTED,

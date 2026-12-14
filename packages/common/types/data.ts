@@ -1,5 +1,5 @@
 import type { Reader } from '@contentauth/c2pa-web'
-import type { PHASE_KEYS, INTEGRITY_KEYS, TRUST_KEYS, DETAIL_TRUST_KEYS, DETAIL_TRUST_SOURCES } from '../constants/data.js'
+import type { PHASE_KEYS, INTEGRITY_KEYS, TRUST_KEYS, FALLBACK_TRUST_KEYS, DETAIL_TRUST_KEYS, DETAIL_TRUST_SOURCES } from '../constants/data.js'
 import { IPTC_DIGITAL_SOURCE_TYPE_KEYS } from '#constants/iptc'
 import type { C2paManifest, C2paProvenance } from './c2pa.js'
 import type { ManifestValidation } from './trust.js'
@@ -7,6 +7,7 @@ import type { ManifestValidation } from './trust.js'
 export type PhaseKey = typeof PHASE_KEYS[keyof typeof PHASE_KEYS]
 export type IntegrityKey = typeof INTEGRITY_KEYS[keyof typeof INTEGRITY_KEYS]
 export type TrustKey = typeof TRUST_KEYS[keyof typeof TRUST_KEYS]
+export type FallbackTrustKey = typeof FALLBACK_TRUST_KEYS[number]
 
 export type MediaType = 'image' | 'video'
 

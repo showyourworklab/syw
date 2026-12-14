@@ -382,6 +382,14 @@
       "syw-common-source": "./trustlists/index.ts",
       "default": "./dist/trustlists/index.js"
     },
+    "#trustlists/*": {
+      "types": {
+        "syw-common-source": "./trustlists/*/index.ts",
+        "default": "./dist/trustlists/*/index.d.ts"
+      },
+      "syw-common-source": "./trustlists/*/index.ts",
+      "default": "./dist/trustlists/*/index.js"
+    },
     "#types/c2pa": {
       "types": {
         "syw-common-source": "./types/c2pa.ts",
