@@ -1,12 +1,13 @@
 import type { Reader, C2pa } from '@contentauth/c2pa-web'
 import type { Manifest as C2paManifest, ManifestAssertion, StatusCodes } from '@contentauth/c2pa-types'
 import { VERIFY_BASE_URL } from '#constants/ui'
-import { C2PA_ACTIONS } from '#constants/c2pa'
+import { C2PA_ACTIONS, C2PA_EXIF_KEYS, C2PA_SDK_PATTERN } from '#constants/c2pa'
 import { PHASE_KEYS, SYW_DATA_DEFAULT, DETAIL_TRUST_KEYS, FALLBACK_TRUST_KEYS, DETAIL_TRUST_SOURCES, KNOWN_GENERATORS_BY_MANIFEST_TYPE, MANIFEST_TYPES, NON_EDITORIAL_MANIFEST_TYPES, MEDIA_TYPES, MEDIA_TYPE_EXTENSIONS_IMAGE, MEDIA_TYPE_EXTENSIONS_VIDEO } from '#constants/data'
-import { convertJumbfToBlobUrl, fetchMedia, getC2paActions, getAssertion, getAssertions, getCawgIdentityAccounts, getCawgIdentityName, getExifValue, getManifestIptc, getMetadataAssertion, isAssertionAttributed, getC2paChangeActions, hasC2paAction, isAiEditedManifest, isEditedManifest, readC2paFromBlob, readFallbackManifestStores, getSharedC2pa } from '#helpers/c2pa'
+import { convertJumbfToBlobUrl, fetchMedia, getC2paActions, getAssertion, getAssertions, getCawgIdentityAccounts, getCawgIdentityName, getExifAssertionValue, getManifestIptc, getMetadataAssertion, isAssertionAttributed, getC2paChangeActions, hasC2paAction, isAiEditedManifest, isEditedManifest, readC2paFromBlob, readFallbackManifestStores, getSharedC2pa } from '#helpers/c2pa'
 import { EXPIRED_CODES, TRUSTED_CODES } from '#constants/trust'
 import { getAssertionStatusCodes, getManifestStatusCodes, getManifestValidation, getSignedTimestampSource, getTrust, getWeakestTrust, isManifestValid } from '#helpers/trust'
 import { applyManifestOverrides } from '#helpers/demo'
+import { getString } from '#helpers/utils'
 import { getIptcDigitalSourceTypeKey, isIptcDigitalSourceTypeAi, isIptcDigitalSourceTypeCamera } from '#helpers/iptc'
 import type {
 	C2paOptions,
@@ -19,10 +20,10 @@ import type {
 	ManifestAction,
 	ManifestActions,
 	ManifestGenerator,
-	ManifestGeneratorEntry,
 	ManifestIdentity,
 	ManifestLocation,
 	ManifestProducer,
+	ManifestSignator,
 	ManifestTimestamp,
 	ManifestTimestampValue,
 	ManifestType,
@@ -441,10 +442,19 @@ export const getIsoTimestampValue = (isoString: string | null | undefined): Mani
  * @return Timestamp value, or null when manifest has no valid EXIF capture time
  */
 export const getExifTimestampValue = (manifest: C2paManifest | null | undefined): ManifestTimestampValue | null => {
-	const exifDateTime = getExifValue(manifest, 'DateTimeOriginal') as string | undefined
+	const exifDateTime = getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.DATE_TIME_ORIGINAL))
+	const exifOffset = getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.OFFSET_TIME_ORIGINAL))
+	// XMP dates are ISO 8601 (i.e. 2026-04-30T13:45:08.87+09:00), with an optional offset
+	const isoMatch = exifDateTime?.match(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?$/)
+	if(isoMatch) {
+		if(isoMatch[1] || exifOffset) return getIsoTimestampValue(isoMatch[1] ? exifDateTime : `${exifDateTime}${exifOffset}`)
+		// Without an offset, ISO date-times are local time
+		const date = new Date(exifDateTime as string)
+		return isFinite(date.getTime()) ? { date, offset: null } : null
+	}
+	// EXIF dates are YYYY:MM:DD HH:MM:SS
 	const exifParsedDate = exifDateTime?.split(/\D/)
 	if(exifParsedDate?.length !== 6) return null
-	const exifOffset = getExifValue(manifest, 'OffsetTimeOriginal') as string ?? null
 	const [year, month, day, hour, minute, second] = exifParsedDate
 	const date = exifOffset
 		? new Date(`${year}-${month}-${day}T${hour}:${minute}:${second}${exifOffset}`)
@@ -490,9 +500,8 @@ export const getProducer = (manifest: C2paManifest | null | undefined, signer: T
 		// JSON-LD lists may be wrapped (i.e. { "@list": [...] })
 		: (value as { '@list'?: unknown[] } | null)?.['@list'] ?? [value]
 	const toCleanNames = (names: unknown[]): string[] => names
-		.filter((name): name is string => typeof name === 'string')
-		.map(name => name.trim())
-		.filter(Boolean)
+		.map(getString)
+		.filter((name): name is string => Boolean(name))
 	const schemaOrgAssertion = getAssertion(manifest, 'stds.schema-org', true)
 	const metadataAssertion = getMetadataAssertion(manifest, 'dc:creator')
 	const exifAssertion = getAssertion(manifest, 'stds.exif')
@@ -512,7 +521,7 @@ export const getProducer = (manifest: C2paManifest | null | undefined, signer: T
 		},
 		{
 			assertion: exifAssertion,
-			names: [exifData?.['exif:Artist'], exifData?.['tiff:Artist']],
+			names: C2PA_EXIF_KEYS.ARTIST.map(key => exifData?.[key]),
 		},
 	]
 		.map(entry => ({ ...entry, names: toCleanNames(entry.names) }))
@@ -523,52 +532,60 @@ export const getProducer = (manifest: C2paManifest | null | undefined, signer: T
 }
 
 /**
- * Gets a manifest's signature issuer
+ * Gets a manifest's signature issuer, the organization the signing certificate was issued to
+ * Not the generator, which is the device or app that made the claim
  * @function
  * @param manifest - C2paManifest entry
- * @return Signature issuer name
+ * @return Signature issuer name, or null when it's missing or empty
  */
-export const getSignator = (manifest: C2paManifest | null | undefined) =>
-	manifest?.signature_info?.issuer
+export const getSignator = (manifest: C2paManifest | null | undefined): ManifestSignator =>
+	getString(manifest?.signature_info?.issuer)
 
 /**
- * Gets a manifest's description of claim generator
+ * Gets a manifest's description of claim generator, the device or app that made the claim
+ * Not the signator, so it never comes from the signing certificate
  * @async
  * @function
  * @param manifest - C2paManifest entry
  * @param reader - C2PA reader instance
- * @return List of generator names with version (i.e. Lightroom Classic 14.0) and icon URL
+ * @param signer - Trust key of the claim signer
+ * @return List of generator names with version (i.e. Lightroom Classic 14.0) and icon URL, or null when manifest names no generator
  */
 export const getGenerator = async (
 	manifest: C2paManifest | null | undefined,
 	reader: Reader | null | undefined,
 	signer: TrustKey | null | undefined
 ): Promise<ManifestGenerator | null> => {
-	let value: ManifestGeneratorEntry[] = []
 	// Claim generator info is part of the claim, so it's as trusted as the signer
-	let trust = getClaimTrust(signer)
-	if(manifest?.claim_generator_info) {
-		value = await Promise.all(manifest.claim_generator_info.map(async d => {
+	const claimTrust = getClaimTrust(signer)
+	const claimGeneratorInfo = (manifest?.claim_generator_info ?? []).filter(d => getString(d?.name))
+	if(claimGeneratorInfo.length) {
+		const value = await Promise.all(claimGeneratorInfo.map(async d => {
 			const icon = d?.icon as { identifier?: string, format?: string } | null | undefined
 			return {
-				name: d.name,
+				name: getString(d.name),
 				// detail: d.version,
 				icon: await convertJumbfToBlobUrl(reader, icon?.identifier, icon?.format),
 			}
 		}))
-	} else if(getExifValue(manifest, 'Make') || getExifValue(manifest, 'Model')) {
-		const exifModel = getExifValue(manifest, 'Model')
-		value = [{
-			name: exifModel as string,
-			// detail: exifMake,
-		}]
-		trust = getAssertionTrust(getAssertion(manifest, 'stds.exif'), signer)
-	} else if(manifest?.claim_generator) {
-		value = [{
-			name: manifest?.claim_generator
-		}]
+		return { value, trust: claimTrust }
 	}
-	return value.length ? { value, trust } : null
+	// Cameras name their make in the signator, so only the model is used (i.e. Z6_3 signed by NIKON CORPORATION)
+	const exifName = getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.MODEL)) ?? getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.MAKE))
+	if(exifName) {
+		return {
+			value: [{ name: exifName }],
+			trust: getAssertionTrust(getAssertion(manifest, 'stds.exif'), signer),
+		}
+	}
+	// Leaves out SDKs that follow the generator (i.e. Z6_3_Ver.C2.01 c2pa-rs/0.48.2)
+	const claimGenerator = getString(manifest?.claim_generator)
+	const claimGeneratorName = getString(claimGenerator?.split(/\s+/)
+		.filter((part, index) => !index || !C2PA_SDK_PATTERN.test(part))
+		.join(' '))
+	return claimGeneratorName
+		? { value: [{ name: claimGeneratorName }], trust: claimTrust }
+		: null
 }
 
 /**
@@ -629,13 +646,13 @@ export const getThumbnail = async (manifest: C2paManifest | null | undefined, re
 export const getLocation = (manifest: C2paManifest | null | undefined, signer: TrustKey | null | undefined): ManifestLocation | null => {
 	// Test coordinates
 	// return { lat: 40.754544782093724, lng: -73.91208171708277 }
-	const exifLat = getExifValue(manifest, 'GPSLatitude') as string
-	const exifLatDir = getExifValue(manifest, 'GPSLatitudeRef') as string
+	const exifLat = getExifAssertionValue(manifest, C2PA_EXIF_KEYS.GPS_LATITUDE) as string
+	const exifLatDir = getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.GPS_LATITUDE_REF))
 	const lat = isNaN(exifLat as unknown as number)
 		? convertDmsToDd(exifLat, exifLatDir)
 		: parseFloat(exifLat)
-	const exifLng = getExifValue(manifest, 'GPSLongitude') as string
-	const exifLngDir = getExifValue(manifest, 'GPSLongitudeRef') as string
+	const exifLng = getExifAssertionValue(manifest, C2PA_EXIF_KEYS.GPS_LONGITUDE) as string
+	const exifLngDir = getString(getExifAssertionValue(manifest, C2PA_EXIF_KEYS.GPS_LONGITUDE_REF))
 	const lng = isNaN(exifLng as unknown as number)
 		? convertDmsToDd(exifLng, exifLngDir)
 		: parseFloat(exifLng)

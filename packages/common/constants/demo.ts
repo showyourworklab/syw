@@ -78,8 +78,8 @@ export const DEMO_IMAGES: DemoImage[] = [
 			// sv_SE: 'Syrisk kyrkogård (Leica)',
 		},
 		caption: {
-			en_US: 'Photo of Mount Fuji in the distance taken by a Sony camera',
-			no_NO: 'Photo of Mount Fuji in the distance taken by a Sony camera',
+			en_US: 'Photo of Mount Fuji in the distance taken by a Canon camera',
+			no_NO: 'Photo of Mount Fuji in the distance taken by a Canon camera',
 			// sv_SE: 'På kyrkogården i al-Ghouta: Efter Assads fall är det återigen möjligt för miljontals syrier att besöka sina släktingars gravar – för de som har en grav.',
 		},
 		byline: 'Canon'
@@ -111,6 +111,32 @@ export const DEMO_IMAGES: DemoImage[] = [
 			// sv_SE: 'På kyrkogården i al-Ghouta: Efter Assads fall är det återigen möjligt för miljontals syrier att besöka sina släktingars gravar – för de som har en grav.',
 		},
 		byline: 'Nora Savosnick'
+	},
+	{
+		src: 'https://showyourworklab.github.io/c2pa-images/sony-martin-1.jpg',
+		title: {
+			en_US: 'Trondheim (Sony)',
+			no_NO: 'Trondheim (Sony)',
+			// sv_SE: 'Syrisk kyrkogård (Leica)',
+		},
+		caption: {
+			en_US: '',
+			no_NO: '',
+		},
+		byline: 'Martin Tjernshaugen Strøm'
+	},
+	{
+		src: 'https://showyourworklab.github.io/c2pa-images/sony-martin-1.jpg',
+		title: {
+			en_US: 'Doorknob (Sony)',
+			no_NO: 'Doorknob (Sony)',
+			// sv_SE: 'Syrisk kyrkogård (Leica)',
+		},
+		caption: {
+			en_US: '',
+			no_NO: '',
+		},
+		byline: 'Martin Tjernshaugen Strøm'
 	},
 	{
 		src: 'https://showyourworklab.github.io/c2pa-images/suspilne-1.jpg',

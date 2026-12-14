@@ -2,6 +2,7 @@ import { createC2pa } from '@contentauth/c2pa-web'
 import type { Reader, C2pa, Config, Settings } from '@contentauth/c2pa-web'
 import type { Manifest as C2paManifest, ManifestAssertion, ManifestStore, Action } from '@contentauth/c2pa-types'
 import { C2PA_ACTIONS, C2PA_INGREDIENT_RELATIONSHIPS, C2PA_WEB_WASM_CDN_URL } from '#constants/c2pa'
+import { getString } from '#helpers/utils'
 import { getFallbackTrustSettings, getTrustListSettings, isFullyTrusted } from '#helpers/trust'
 import { FALLBACK_TRUST_KEYS } from '#constants/data'
 import { CAWG_IDENTITY_LABEL, CAWG_VERIFIED_IDENTITY_TYPES, TRUST_LIST_SCOPES } from '#constants/trust'
@@ -247,40 +248,50 @@ export const isAssertionAttributed = (assertion: ManifestAssertion | null | unde
 	assertion?.created === true
 
 /**
- * Gets an EXIF value from manifest
+ * Gets the first value of an assertion's data found by key, leaving out empty strings
  * @function
  * @param data - C2paManifest entry
- * @param key - EXIF value key
- * @return EXIF value
+ * @param label - Assertion label
+ * @param keys - Value key or keys, from first to last checked (i.e. ['exif:Model', 'tiff:Model'])
+ * @param fuzzyLabel - Match labels containing the label (i.e. c2pa.actions.v2, cawg.identity__1)
+ * @return Value, trimmed when it's a string, or undefined when missing or empty
  */
-export const getExifValue = (data: C2paManifest | null | undefined, key: string): unknown => {
-	const exifData = getAssertionData(data, 'stds.exif')
-	const exifValue = exifData?.[`exif:${key}`]
-	return exifValue;
+export const getAssertionValue = (data: C2paManifest | null | undefined, label: string, keys: string | readonly string[], fuzzyLabel?: boolean): unknown => {
+	const assertionData = getAssertionData(data, label, fuzzyLabel)
+	return [keys].flat()
+		.map(key => assertionData?.[key])
+		.map(value => typeof value === 'string' ? getString(value) : value)
+		.find(value => value !== null && value !== undefined)
 }
 
 /**
- * Checks if an EXIF value exists in manifest
+ * Gets the first value of the EXIF assertion found by key, leaving out empty strings
  * @function
  * @param data - C2paManifest entry
- * @return Boolean
+ * @param keys - Value key or keys with their XMP namespace, from first to last checked (i.e. C2PA_EXIF_KEYS.MODEL)
+ * @return EXIF assertion value
  */
-export const ifHasExif = (data: C2paManifest | null | undefined): boolean | undefined => {
-	return data?.assertions?.some(a => a.label === 'stds.exif')
-}
+export const getExifAssertionValue = (data: C2paManifest | null | undefined, keys: string | readonly string[]): unknown =>
+	getAssertionValue(data, 'stds.exif', keys)
 
 /**
- * Gets a schema.org value from manifest
+ * Gets the first metadata assertion with an XMP metadata value (i.e. dc:creator)
+ * C2PA 2.x uses c2pa.metadata, CAWG uses cawg.metadata and earlier C2PA versions use stds.iptc
  * @function
  * @param data - C2paManifest entry
- * @param key - Schema.org value key
- * @return Schema.org value
+ * @param key - Prefixed metadata value key
+ * @return Metadata assertion
  */
-export const getSchemaOrgValue = (data: C2paManifest | null | undefined, key: string): unknown => {
-	const schemaData = getAssertionData(data, 'stds.schema-org', true)
-	const schemaValue = schemaData?.[key]
-	return schemaValue
-}
+export const getMetadataAssertion = (data: C2paManifest | null | undefined, key: string): ManifestAssertion | undefined =>
+	[
+		getAssertion(data, 'c2pa.metadata'),
+		getAssertion(data, 'cawg.metadata'),
+		getAssertion(data, 'stds.iptc', true),
+	].find(assertion =>
+		(assertion?.data as Record<string, unknown> | undefined)?.[key] !== undefined
+	)
+
+/////////////// CAWG Identity ///////////////
 
 /**
  * Gets the verified identities of a CAWG identity claims aggregation assertion
@@ -312,7 +323,7 @@ export const getCawgIdentityName = (data: C2paManifest | null | undefined): { na
 	]
 	for(const getName of getNames) {
 		for(const assertion of assertions) {
-			const name = getName(assertion)
+			const name = getString(getName(assertion))
 			if(name) return { name, assertion }
 		}
 	}
@@ -338,36 +349,6 @@ export const getCawgIdentityAccounts = (data: C2paManifest | null | undefined): 
 				}]
 				: []
 		)
-
-/**
- * Gets a CAWG metadata value from manifest
- * @function
- * @param data - C2paManifest entry
- * @param key - CAWG metadata value key
- * @return CAWG metadata value
- */
-export const getCawgMetadataValue = (data: C2paManifest | null | undefined, key: string): unknown => {
-	const cawgMetadataData = getAssertionData(data, 'cawg.metadata')
-	const cawgMetadataValue = cawgMetadataData?.[key]
-	return cawgMetadataValue
-}
-
-/**
- * Gets the first metadata assertion with an XMP metadata value (i.e. dc:creator)
- * C2PA 2.x uses c2pa.metadata, CAWG uses cawg.metadata and earlier C2PA versions use stds.iptc
- * @function
- * @param data - C2paManifest entry
- * @param key - Prefixed metadata value key
- * @return Metadata assertion
- */
-export const getMetadataAssertion = (data: C2paManifest | null | undefined, key: string): ManifestAssertion | undefined =>
-	[
-		getAssertion(data, 'c2pa.metadata'),
-		getAssertion(data, 'cawg.metadata'),
-		getAssertion(data, 'stds.iptc', true),
-	].find(assertion =>
-		(assertion?.data as Record<string, unknown> | undefined)?.[key] !== undefined
-	)
 
 /////////////// Resources ///////////////
 

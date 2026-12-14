@@ -12,3 +12,12 @@ export const getObjectValue = (key: string | null | undefined, object: Record<st
 		) : null;
 	return safeKey && object?.hasOwnProperty(safeKey) ? object[safeKey] : null;
 }
+
+/**
+ * Gets a trimmed string, leaving out values that aren't strings or are empty
+ * @function
+ * @param value - Any value
+ * @returns Trimmed string, or null when value isn't a string or is empty
+ */
+export const getString = (value: unknown): string | null =>
+	typeof value === 'string' ? value.trim() || null : null

@@ -20,3 +20,17 @@ export const C2PA_ACTIONS = {
 export const C2PA_INGREDIENT_RELATIONSHIPS = {
 	PARENT_OF: 'parentOf',
 } as const
+// SDKs that add themselves to claim_generator after the generator (i.e. Z6_3_Ver.C2.01 c2pa-rs/0.48.2)
+export const C2PA_SDK_PATTERN = /c2pa[^/\s]*\/\S+$/i
+// Keys of EXIF assertion values, from first to last checked, as cameras use different XMP namespaces (i.e. Nikon's tiff:Model)
+export const C2PA_EXIF_KEYS = {
+	MAKE: ['exif:Make', 'tiff:Make'],
+	MODEL: ['exif:Model', 'tiff:Model'],
+	ARTIST: ['exif:Artist', 'tiff:Artist'],
+	DATE_TIME_ORIGINAL: ['exif:DateTimeOriginal'],
+	OFFSET_TIME_ORIGINAL: ['exif:OffsetTimeOriginal', 'exifEX:OffsetTimeOriginal'],
+	GPS_LATITUDE: ['exif:GPSLatitude'],
+	GPS_LATITUDE_REF: ['exif:GPSLatitudeRef'],
+	GPS_LONGITUDE: ['exif:GPSLongitude'],
+	GPS_LONGITUDE_REF: ['exif:GPSLongitudeRef'],
+} as const
