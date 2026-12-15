@@ -80,6 +80,23 @@ export interface ChipProps extends ComponentProps {
 	icon?: IconType | null
 }
 
+export interface ToggleProps extends ComponentProps {
+	// Whether what it toggles is open, flips the caret and sets aria-expanded
+	open: boolean
+	onToggle?: (event?: unknown) => void
+	// Icon before the label
+	icon?: IconType | null
+	// Shows an up or down caret after the label, on by default
+	caret?: boolean
+	// Id of the element it toggles, for aria-controls
+	controls?: string | null
+	// Opens a dialog rather than content in place, for aria-haspopup
+	hasPopup?: boolean
+	// Accessible name, for when the label alone doesn't describe it
+	label?: string | null
+	disabled?: boolean
+}
+
 export interface MapProps extends ComponentProps {
 	location: ManifestLocationValue
 }

@@ -128,9 +128,10 @@ hgroup.Syw-DrawerContentHeader {
 	font-family: inherit;
 	color: var(--syw-color-secondary);
 }
-hgroup.Syw-DrawerContentHeader h2 {
+hgroup.Syw-DrawerContentHeader h2.Syw-DrawerContentHeaderTitle {
 	margin: 0;
 	font-size: var(--syw-text-lg);
+	font-weight: var(--syw-font-weight-bold);
 }
 /* Drawer > Grabber */
 .Syw-DrawerGrabber {
@@ -226,10 +227,6 @@ button.Syw-DrawerClose:focus {
 	background: var(--demo-neutral-subtle);
 	border-color: var(--syw-color-primary);
 }
-.Syw-DrawerTrigger:focus-visible {
-	outline: 2px solid var(--demo-coral-focus-ring);
-	outline-offset: 2px;
-}
 /* Drawer > Scrollable */
 .Syw-DrawerScrollable {
 	display: flex;
@@ -239,7 +236,12 @@ button.Syw-DrawerClose:focus {
 	min-height: 0;
 	overflow-y: auto;
 	overscroll-behavior-y: contain;
-	padding: var(--syw-space-8) 0;
+	margin: 0 calc(var(--syw-space-2) * -1);
+	padding: 0 var(--syw-space-2) var(--syw-space-8) var(--syw-space-2);
+}
+.Syw-DrawerContent[data-swipe-direction="left"] .Syw-DrawerScrollable,
+.Syw-DrawerContent[data-swipe-direction="right"] .Syw-DrawerScrollable {
+	padding-top: var(--syw-space-8);
 }
 .Syw-DrawerScrollable::-webkit-scrollbar {
 	width: 6px;

@@ -1,30 +1,26 @@
-import type { MouseEvent } from 'react'
 import { classNames } from 'syw-common/helpers/ui'
 import { useUiContext, useI18nContext, useDataContext } from '$src/context'
-import Icon from '$src/components/shared/Icon'
+import Toggle from '$src/components/shared/Toggle'
 
 const ProvenanceToggle = () => {
 	const { getText } = useI18nContext()
 	const { mediaType } = useDataContext()
-	const { isProvenanceOpen, openProvenance, closeProvenance } = useUiContext()
+	const { variant, isProvenanceOpen, openProvenance, closeProvenance } = useUiContext()
 
-	const onClick = (event: MouseEvent<HTMLButtonElement>) => isProvenanceOpen
+	const onToggle = (event?: unknown) => isProvenanceOpen
 		? closeProvenance(event)
 		: openProvenance(event)
 
 	return (
-		<button
-			aria-pressed={isProvenanceOpen}
+		<Toggle
+			open={isProvenanceOpen}
+			onToggle={onToggle}
+			icon='signal'
+			hasPopup={variant !== 'expand'}
 			className={classNames('ProvenanceToggle')}
-			onClick={onClick}
 		>
-			<Icon
-				type="signal"
-			/>
-			<span>
-				{getText('provenance', 'toggle', mediaType)}
-			</span>
-		</button>
+			{getText('provenance', 'toggle', mediaType)}
+		</Toggle>
 	)
 }
 

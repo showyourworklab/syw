@@ -12,7 +12,7 @@ import ProvenanceEmpty from '$src/components/provenance/ProvenanceEmpty'
 
 function Provenance() {
 	const ref = useRef<HTMLDivElement>(null)
-	const firstPreviewRef = useRef<HTMLDivElement>(null)
+	const firstPreviewRef = useRef<HTMLButtonElement>(null)
 	const { phase, src, manifests } = useDataContext()
 	const { isProvenanceOpen } = useUiContext()
 

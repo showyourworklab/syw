@@ -23,7 +23,6 @@ const Collapse = ({
 	return (
 		<ArkCollapsible.RootProvider
 			value={arkCollapsible}
-			aria-expanded={open}
 			className={className}
 		>
 			<ArkCollapsible.Content

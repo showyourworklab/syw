@@ -71,10 +71,6 @@ button.Syw-ManifestContentTabsToggleTrigger[data-selected] {
 	opacity: 1;
 	color: var(--syw-color-quinary);
 }
-button.Syw-ManifestContentTabsToggleTrigger:focus-visible {
-	outline: 2px solid var(--syw-color-quinary);
-	outline-offset: 2px;
-}
 button.Syw-ManifestContentTabsToggleTrigger[data-disabled] {
 	opacity: 0.25;
 	cursor: not-allowed;
@@ -96,10 +92,6 @@ button.Syw-ManifestContentTabsToggleTriggerIndicator {
 	height: 2rem;
 	white-space: nowrap;
 	user-select: none;
-}
-button.Syw-ManifestContentTabsToggleTriggerIndicator:focus-visible {
-	outline: 2px solid var(--syw-color-quinary);
-	outline-offset: 2px;
 }
 
 button.Syw-ManifestContentTabsToggleTriggerIndicator[data-selected] {

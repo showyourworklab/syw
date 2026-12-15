@@ -1,7 +1,7 @@
 import { classNames } from 'syw-common/helpers/ui'
 import type { ProvenanceExplainerToggleProps } from 'syw-common/types/components'
 import { useUiContext, useI18nContext } from '$src/context'
-import Icon from '$src/components/shared/Icon'
+import Toggle from '$src/components/shared/Toggle'
 
 const ProvenanceExplainerToggle = ({
 	className
@@ -15,7 +15,7 @@ const ProvenanceExplainerToggle = ({
 	} = useUiContext()
 	const { getText } = useI18nContext()
 
-	const onClick = (event?: unknown) => {
+	const onToggle = (event?: unknown) => {
 		// Toggle explainer based on current state
 		if(isExplainerOpen) {
 			closeExplainer(event)
@@ -29,21 +29,16 @@ const ProvenanceExplainerToggle = ({
 	}
 
 	return (
-		<button
+		<Toggle
+			open={isExplainerOpen}
+			onToggle={onToggle}
 			className={classNames(
 				'ProvenanceExplainerToggle',
 				className
 			)}
-			aria-pressed={isExplainerOpen}
-			onClick={onClick}
 		>
-			<span>
-				{getText('explainer', 'toggle')}
-			</span>
-			<Icon
-				type={isExplainerOpen ? "up" : "down"}
-			/>
-		</button>
+			{getText('explainer', 'toggle')}
+		</Toggle>
 	)
 }
 

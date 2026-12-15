@@ -31,7 +31,6 @@
 	id={id}
 	class={classes}
 	value={arkCollapsible}
-	aria-expanded={open}
 >
 	<ArkCollapsible.Content
 		class={classNames('CollapseInner')}

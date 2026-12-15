@@ -2,6 +2,7 @@ import { Dialog } from '@ark-ui/react/dialog'
 import { useMemo } from 'react'
 import { classNames, createOpenChangeEvents } from 'syw-common/helpers/ui'
 import type { ModalProps } from 'syw-common/types/components'
+import { useI18nContext } from '$src/context/i18n'
 import Icon from '$src/components/shared/Icon'
 
 const Modal = ({
@@ -12,6 +13,8 @@ const Modal = ({
 	children,
 	className
 }: ModalProps) => {
+
+	const { getText } = useI18nContext()
 
 	// Ark's onOpenChange has no DOM event, so remember the one that caused the change
 	const openChangeEvents = useMemo(createOpenChangeEvents, [])
@@ -52,7 +55,9 @@ const Modal = ({
 									className={classNames('ModalContentHeader')}
 								>
 									{title ?
-										<Dialog.Title>
+										<Dialog.Title
+											className={classNames('ModalContentHeaderTitle')}
+										>
 											{title}
 										</Dialog.Title>
 									: null}
@@ -68,6 +73,7 @@ const Modal = ({
 							{children}
 						</div>
 						<Dialog.CloseTrigger
+							aria-label={getText('close') ?? undefined}
 							className={classNames('ModalClose')}
 						>
 							<Icon

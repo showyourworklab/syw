@@ -9,7 +9,7 @@
 	/* --syw-color-secondary-light: rgb(236, 239, 253); */
 	/* --syw-color-secondary-dark: rgb(119, 128, 166); */
 	/* Colors > Tertiary */
-	--syw-color-tertiary: rgb(139, 142, 145);
+	--syw-color-tertiary: rgb(174, 176, 178);
 	/* --syw-color-tertiary-light: rgb(255, 255, 255); */
 	/* --syw-color-tertiary-dark: rgb(163, 163, 163); */
 	/* Colors > Quaternary */
@@ -87,6 +87,7 @@
 	--syw-font-weight-bold: 500;
 	/* Typography > Sizes */
 	--syw-text-base: 14px;
+	--syw-text-lg: 16px;
 	--syw-text-md: 13px;
 	--syw-text-sm: 12px;
 	--syw-text-xs: 10px;

@@ -3,6 +3,7 @@
 	import { classNames } from 'syw-common/helpers/ui'
 	import type { ManifestDetailHeaderProps } from 'syw-common/types/components'
 	import Icon from '$lib/components/shared/Icon.svelte'
+	import Toggle from '$lib/components/shared/Toggle.svelte'
 
 	const {
 		open,
@@ -15,18 +16,7 @@
 	}: ManifestDetailHeaderProps & { value?: string | Snippet | null } = $props()
 </script>
 
-<svelte:element
-	this={onToggle ? 'button' : 'div'}
-	type={onToggle ? 'button' : undefined}
-	aria-expanded={onToggle ? open : undefined}
-	onclick={onToggle}
-	role={onToggle ? undefined : 'group'}
-	class={classNames(
-		'ManifestDetailHeader',
-		onToggle ? 'ManifestDetailToggle' : null,
-		className,
-	)}
->
+{#snippet content()}
 	<span
 		class={classNames('ManifestDetailTitle')}
 	>
@@ -62,13 +52,27 @@
 			{open ? prompt.hide : prompt.show}
 		</span>
 	{/if}
-	{#if onToggle}
-		<span
-			class={classNames('ManifestDetailToggleIcon')}
-		>
-			<Icon
-				type={open ? 'up' : 'down'}
-			/>
-		</span>
-	{/if}
-</svelte:element>
+{/snippet}
+
+{#if onToggle}
+	<Toggle
+		open={!!open}
+		onToggle={onToggle}
+		className={classNames(
+			'ManifestDetailHeader',
+			'ManifestDetailToggle',
+			className,
+		)}
+	>
+		{@render content()}
+	</Toggle>
+{:else}
+	<div
+		class={classNames(
+			'ManifestDetailHeader',
+			className,
+		)}
+	>
+		{@render content()}
+	</div>
+{/if}

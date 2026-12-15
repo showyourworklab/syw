@@ -18,6 +18,16 @@
 .Syw-App ::before {
 	box-sizing: border-box;
 }
+/* App > Reduced Motion */
+@media (prefers-reduced-motion: reduce) {
+	.Syw-App,
+	.Syw-App *,
+	.Syw-App ::after,
+	.Syw-App ::before {
+		animation: none !important;
+		transition-duration: 0.01ms !important;
+	}
+}
 /* App > Links */
 .Syw-App a {
 	color: var(--syw-color-primary);

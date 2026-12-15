@@ -1,25 +1,26 @@
 <script lang="ts">
-	import { classNames, getManifestPreviewTitle, handleA11yClick } from 'syw-common/helpers/ui'
+	import { classNames, getManifestPreviewTitle } from 'syw-common/helpers/ui'
 	import { getDateString } from 'syw-common/helpers/i18n'
 	import type { ManifestPreviewProps } from 'syw-common/types/components'
 	import { getI18nContext } from '$lib/store/i18n.js'
-	import { getUiContext, useMediaQuery } from '$lib/store/ui.js'
+	import { getUiContext } from '$lib/store/ui.js'
     import Badge from '$lib/components/shared/Badge.svelte';
-    import Icon from '$lib/components/shared/Icon.svelte';
-    import ManifestContentTabsToggle from '$lib/components/manifest/ManifestContentTabsToggle.svelte';
+    // import Icon from '$lib/components/shared/Icon.svelte';
+	import Toggle from '$lib/components/shared/Toggle.svelte';
+    // import ManifestContentTabsToggle from '$lib/components/manifest/ManifestContentTabsToggle.svelte';
 
 	const {
 		open,
 		manifest,
-		tabKeys,
+		// tabKeys,
 		previewRef,
 	}: Pick<ManifestPreviewProps, 'open' | 'manifest' | 'tabKeys'> & {
 		previewRef?: ((el: HTMLElement | null) => void) | null
 	} = $props()
 
-	let toggleEl: HTMLElement | null = $state(null)
+	let toggleEl: HTMLButtonElement | null = $state(null)
 	
-	const isSm = useMediaQuery('sm')
+	// const isSm = useMediaQuery('sm')
 
 	$effect(() => {
 		if(previewRef) previewRef(toggleEl)
@@ -30,16 +31,12 @@
 		openManifest, closeManifest
 	} = getUiContext();
 
-	const handleClick = ((event: unknown) => {
+	const handleToggle = (event?: unknown) => {
 		if(open) {
 			closeManifest(event, manifest)
 		} else {
 			openManifest(event, manifest)
 		}
-	})
-
-	const handleKeyDown = (event: KeyboardEvent) => {
-		handleA11yClick(event, handleClick)
 	}
 
 </script>
@@ -47,68 +44,61 @@
 <div
 	class={classNames('ManifestPreview')}
 >
-	<div
-		bind:this={toggleEl}
-		role='button'
-		tabindex={0}
-		aria-pressed={open}
-		class={classNames('ManifestPreviewToggle')}
-		onclick={handleClick}
-		onkeydown={handleKeyDown}
+	<Toggle
+		bind:ref={toggleEl}
+		open={open}
+		onToggle={handleToggle}
+		className={classNames('ManifestPreviewToggle')}
 	>
-		<div
+		<span
 			class={classNames('ManifestPreviewBadge')}
 		>
 			<Badge
 				type={manifest.type}
 			/>
-		</div>
-		<div
-			class={classNames('ManifestPreviewCells')}
+		</span>
+		<span
+			class={classNames(
+				'ManifestPreviewCell',
+				'ManifestPreviewCell_type'
+			)}
 		>
-			<div
-				class={classNames(
-					'ManifestPreviewCell',
-					'ManifestPreviewCell_issuer'
-				)}
-			>
-				{manifest.type?.key
-					? getText($locale, 'type', manifest.type?.key)
-					: getManifestPreviewTitle(manifest)}
-			</div>
-			<div
-				class={classNames(
-					'ManifestPreviewCell',
-					'ManifestPreviewCell_time'
-				)}
-			>
-				<span>{getDateString($locale, manifest?.timestamp?.value) ?? ''}</span>
-			</div>
-			<div
-				class={classNames(
-					'ManifestPreviewCell',
-					'ManifestPreviewCell_thumb'
-				)}
-			>
-				{#if manifest?.thumbnail}
-					<img
-						loading='lazy'
-						src={manifest?.thumbnail}
-						alt=''
-					/>
-				{:else}
-					<Icon
-						type="missing"
-					/>
-				{/if}
-			</div>
-		</div>
-	</div>
-	{#if !isSm.current}
+			{manifest.type?.key
+				? getText($locale, 'type', manifest.type?.key)
+				: getManifestPreviewTitle(manifest)}
+		</span>
+		<span
+			class={classNames(
+				'ManifestPreviewCell',
+				'ManifestPreviewCell_time'
+			)}
+		>
+			<span>{getDateString($locale, manifest?.timestamp?.value) ?? ''}</span>
+		</span>
+		<!-- <span
+			class={classNames(
+				'ManifestPreviewCell',
+				'ManifestPreviewCell_thumb'
+			)}
+		>
+			{#if manifest?.thumbnail}
+				<img
+					loading='lazy'
+					src={manifest?.thumbnail}
+					alt=''
+				/>
+			{:else}
+				<Icon
+					type="missing"
+				/>
+			{/if}
+		</span> -->
+	</Toggle>
+	<!-- {#if !isSm.current}
 		<ManifestContentTabsToggle
 			keys={tabKeys}
 			manifest={manifest}
 			class={classNames('ManifestPreviewTabsToggle')}
 		/>
-	{/if}
+	{/if} -->
 </div>

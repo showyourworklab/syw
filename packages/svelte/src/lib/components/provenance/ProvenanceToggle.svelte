@@ -3,13 +3,13 @@
 	import { getDataContext } from '$lib/store/data.js'
 	import { getI18nContext } from '$lib/store/i18n.js'
 	import { getUiContext } from '$lib/store/ui.js'
-	import Icon from '$lib/components/shared/Icon.svelte'
+	import Toggle from '$lib/components/shared/Toggle.svelte'
 
 	const { locale, getText } = getI18nContext();
 	const { mediaType } = getDataContext();
-	const { isProvenanceOpen, openProvenance, closeProvenance } = getUiContext();
+	const { variant, isProvenanceOpen, openProvenance, closeProvenance } = getUiContext();
 
-	const handleClick = (event: MouseEvent) => {
+	const handleToggle = (event?: unknown) => {
 		if($isProvenanceOpen) {
 			closeProvenance(event)
 		} else {
@@ -19,15 +19,12 @@
 
 </script>
 
-<button
-	aria-pressed={$isProvenanceOpen}
-	class={classNames('ProvenanceToggle')}
-	onclick={handleClick}
+<Toggle
+	open={$isProvenanceOpen}
+	onToggle={handleToggle}
+	icon='signal'
+	hasPopup={$variant !== 'expand'}
+	className={classNames('ProvenanceToggle')}
 >
-	<Icon
-		type="signal"
-	/>
-	<span>
-		{getText($locale, 'provenance', 'toggle', $mediaType)}
-	</span>
-</button>
+	{getText($locale, 'provenance', 'toggle', $mediaType)}
+</Toggle>

@@ -93,6 +93,8 @@ export const DICTIONARY_EN_US = {
 	// actions_ai: 'Edits made include AI',
 	actions_list_show: 'Click to show edits',
 	actions_list_hide: 'Click to hide edits',
+	// Shared
+	close: 'Close',
 	// Provenance
 	provenance_toggle_image: 'More info on this image',
 	provenance_toggle_video: 'More info on this video',
@@ -122,7 +124,6 @@ export const DICTIONARY_EN_US = {
 	empty_unknown_create: 'There is no known information about the origin of this media.',
 	// Explainer
 	explainer_toggle: 'What is this?',
-	explainer_toggle_close: 'Close',
 	explainer_lede_image: 'This image contains verifiable information to help you better understand and trust its origin.',
 	explainer_lede_video: 'This video contains verifiable information to help you better understand and trust its origin.',
 	explainer_section_1_title: 'How is this verified',
@@ -290,6 +291,8 @@ export const DICTIONARY_NO_NO = {
 	actions_ai: 'Bildet er redigert ved hjelp av KI',
 	actions_list_show: 'Klikk for å se endringer',
 	actions_list_hide: 'Klikk for å skjule endringer',
+	// Shared
+	close: 'Lukk',
 	// Provenance
 	provenance_toggle_image: 'Mer informasjon om dette bildet',
 	provenance_toggle_video: 'Mer informasjon om denne videoen',
@@ -319,7 +322,6 @@ export const DICTIONARY_NO_NO = {
 	empty_unknown_create: 'Det finnes ingen kjente opplysninger om opprinnelsen til dette mediet.',
 	// Explainer
 	explainer_toggle: 'Hva er dette?',
-	explainer_toggle_close: 'Lukk',
 	explainer_lede_image: 'Dette bildet inneholder verifiserbar informasjon som kan hjelpe deg med å forstå og stole på hvor det kommer fra.',
 	explainer_lede_video: 'Denne videoen inneholder verifiserbar informasjon som kan hjelpe deg med å forstå og stole på hvor den kommer fra.',
 	explainer_section_1_title: 'Hvordan er dette verifisert?',

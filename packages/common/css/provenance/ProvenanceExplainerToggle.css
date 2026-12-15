@@ -1,35 +1,24 @@
 /* ProvenanceExplainer */
 /* ProvenanceExplainer > Toggle */
 button.Syw-ProvenanceExplainerToggle {
+	--syw-toggle-text: var(--syw-color-secondary);
+	--syw-toggle-border: var(--syw-color-tertiary);
+	--syw-toggle-background-hover: var(--syw-color-secondary);
+	--syw-toggle-border-hover: var(--syw-color-secondary);
+	--syw-toggle-caret-size: calc(1lh + var(--syw-space-1) * 2);
+	position: relative;
+	z-index: 1;
 	font-size: var(--syw-text-xs);
 	font-weight: var(--syw-font-weight-bold);
-	padding: var(--syw-space-1) var(--syw-space-2);
-	color: var(--syw-color-secondary);
 	border-width: 1px;
 	border-style: solid;
-	border-color: var(--syw-color-tertiary);
 	border-radius: var(--syw-radius-md);
-	transition: all 200ms ease;
-	display: flex;
-	align-items: center;
 }
-button.Syw-ProvenanceExplainerToggle:hover {
-	color: var(--syw-color-quinary);
-	background-color: var(--syw-color-secondary);
-	border-color: var(--syw-color-secondary);
-}
-button.Syw-ProvenanceExplainerToggle[aria-pressed="true"] {
-	color: var(--syw-color-primary);
-	background-color: var(--syw-color-secondary);
-	border-color: var(--syw-color-secondary);
-    border-bottom-right-radius: 0;
-    border-bottom-left-radius: 0;
-}
-button.Syw-ProvenanceExplainerToggle[aria-pressed="true"]:hover {
-	color: var(--syw-color-quinary);
-}
-button.Syw-ProvenanceExplainerToggle svg {
-	width: var(--syw-space-4);
-	height: var(--syw-space-4);
-	margin-left: var(--syw-space-2);
+button.Syw-ProvenanceExplainerToggle[aria-expanded="true"] {
+	--syw-toggle-text: var(--syw-color-primary);
+	--syw-toggle-background: var(--syw-color-secondary);
+	--syw-toggle-border: var(--syw-color-secondary);
+	border-bottom-color: var(--syw-toggle-divider);
+	border-bottom-right-radius: 0;
+	border-bottom-left-radius: 0;
 }

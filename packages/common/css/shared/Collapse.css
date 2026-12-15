@@ -32,12 +32,15 @@
 	}
 }
 
-[data-scope="collapsible"][data-part="content"] {
-	overflow: hidden;
+@keyframes syw-collapse-clip {
+	from, to {
+		overflow: hidden;
+	}
 }
+
 [data-scope="collapsible"][data-part="content"][data-state="open"] {
-	animation: syw-collapse-expand 250ms forwards;
+	animation: syw-collapse-expand 250ms forwards, syw-collapse-clip 250ms;
 }
 [data-scope="collapsible"][data-part="content"][data-state="closed"] {
-	animation: syw-collapse-collapse 250ms;
+	animation: syw-collapse-collapse 250ms, syw-collapse-clip 250ms;
 }

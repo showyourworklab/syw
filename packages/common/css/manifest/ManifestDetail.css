@@ -38,7 +38,8 @@
 	margin-bottom: var(--syw-space-1);
 }
 /* Manifest > Detail > Header */
-.Syw-ManifestDetailHeader {
+.Syw-ManifestDetailHeader,
+button.Syw-ManifestDetailToggle .Syw-ToggleLabel {
 	display: flex;
 	flex-direction: column;
 	align-items: flex-start;
@@ -46,22 +47,21 @@
 /* Manifest > Detail > Toggleable */
 .Syw-ManifestDetail.Syw-ManifestDetail_toggleable {
 	position: relative;
-}
-.Syw-ManifestDetail_toggleable .Syw-ManifestDetailToggle {
-	padding-right: calc(var(--syw-space-4) + 1lh + var(--syw-space-2));
+	padding: 0;
 }
 /* Manifest > Detail > Toggle */
 button.Syw-ManifestDetailToggle {
+	--syw-toggle-caret-size: calc(var(--syw-space-4) + 1lh + var(--syw-space-1) * 2);
 	width: 100%;
-	margin: 0;
-	padding: 0;
-	font-family: inherit;
-	font-size: inherit;
-	text-align: left;
-	color: inherit;
-	background: transparent;
-	border: none;
-	cursor: pointer;
+	align-items: stretch;
+	border-bottom-width: 1px;
+	border-bottom-style: solid;
+	border-radius: inherit;
+}
+.Syw-ManifestDetail_open button.Syw-ManifestDetailToggle {
+	--syw-toggle-border: var(--syw-detail-border);
+	border-bottom-left-radius: 0;
+	border-bottom-right-radius: 0;
 }
 button.Syw-ManifestDetailToggle::after {
 	content: '';
@@ -71,34 +71,16 @@ button.Syw-ManifestDetailToggle::after {
 .Syw-ManifestDetail_open button.Syw-ManifestDetailToggle::after {
 	display: none;
 }
-button.Syw-ManifestDetailToggle {
-	transition: all 200ms ease;
-}
-button.Syw-ManifestDetailToggle:hover {
-	color: var(--syw-color-quinary);
-}
 button.Syw-ManifestDetailToggle:hover .Syw-ManifestDetailPrompt {
 	opacity: 0.625;
 }
-button.Syw-ManifestDetailToggle:focus-visible {
-	outline: 2px solid var(--syw-color-quinary);
-	outline-offset: 2px;
-	border-radius: var(--syw-radius-sm);
+/* Manifest > Detail > Toggle > Label */
+button.Syw-ManifestDetailToggle .Syw-ToggleLabel {
+	padding: var(--syw-space-1) var(--syw-space-2);
 }
-/* Manifest > Detail > Toggle > Icon */
-.Syw-ManifestDetailToggleIcon {
-	position: absolute;
-	top: var(--syw-space-1);
-	right: var(--syw-space-1);
-	height: calc(var(--syw-space-4) + 1lh);
-	aspect-ratio: 1;
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-.Syw-ManifestDetailToggleIcon svg {
-	width: var(--syw-space-4);
-	height: var(--syw-space-4);
+/* Manifest > Detail > Toggle > Caret */
+button.Syw-ManifestDetailToggle .Syw-ToggleCaret {
+	margin-left: var(--syw-space-2);
 }
 /* Manifest > Detail > Value */
 .Syw-ManifestDetailValue {
@@ -114,5 +96,5 @@ button.Syw-ManifestDetailToggle:focus-visible {
 }
 /* Manifest > Detail > Toggleable > Body */
 .Syw-ManifestDetail_toggleable .Syw-ManifestDetailBody {
-	padding: var(--syw-space-2) 0 var(--syw-space-1) 0;
+	padding: var(--syw-space-2);
 }

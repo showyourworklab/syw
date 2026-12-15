@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { classNames } from 'syw-common/helpers/ui'
 	import { getDataContext } from '$lib/store/data.js'
 	import { getI18nContext } from '$lib/store/i18n.js'
 	import { getUiContext } from '$lib/store/ui.js'
@@ -9,6 +10,7 @@
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
+		elem,
 	} = getUiContext()
 	const { locale, getText } = getI18nContext()
 	const { mediaType } = getDataContext()
@@ -17,6 +19,10 @@
 		if(newOpen) {
 			openProvenance(event)
 		} else {
+			// Non-modal dialogs don't return focus on close, so return it to the toggle when it's still inside
+			if(document.activeElement?.closest('[role="dialog"]')) {
+				$elem?.querySelector<HTMLElement>(`.${classNames('ProvenanceToggle')}`)?.focus()
+			}
 			closeProvenance(event)
 		}
 	}

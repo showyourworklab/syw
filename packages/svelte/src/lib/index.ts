@@ -31,6 +31,7 @@ export { default as ProvenanceExplainer } from '$lib/components/provenance/Prove
 export { default as ProvenanceExplainerToggle } from '$lib/components/provenance/ProvenanceExplainerToggle.svelte';
 export { default as ProvenanceModal } from '$lib/components/provenance/ProvenanceModal.svelte';
 export { default as ProvenanceToggle } from '$lib/components/provenance/ProvenanceToggle.svelte';
+export { default as Toggle } from '$lib/components/shared/Toggle.svelte';
 export { default as Tooltip } from '$lib/components/shared/Tooltip.svelte';
 export { default as Video } from '$lib/components/shared/Video.svelte';
 export { default } from '$lib/components/App.svelte';

@@ -18,6 +18,7 @@
 	position: absolute;
 	top: 0;
 	left: 0;
-	opacity: 0.125;
-	background-color: var(--syw-color-primary);
+	/* opacity: 0.125; */
+	/* background-color: var(--syw-color-primary); */
+	background-color: var(--syw-color-tertiary);
 }

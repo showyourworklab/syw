@@ -13,7 +13,7 @@ import ManifestContent from '$src/components/manifest/ManifestContent'
 
 interface ManifestProps {
 	manifest: ManifestData
-	previewRef: RefObject<HTMLDivElement> | null
+	previewRef: RefObject<HTMLButtonElement> | null
 }
 
 function Manifest({

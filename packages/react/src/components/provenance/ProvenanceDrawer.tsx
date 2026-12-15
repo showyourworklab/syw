@@ -11,6 +11,7 @@ const ProvenanceDrawer = ({
 		isProvenanceOpen,
 		openProvenance,
 		closeProvenance,
+		elem,
 	} = useUiContext()
 	const { getText } = useI18nContext()
 	const { mediaType } = useDataContext()
@@ -19,6 +20,10 @@ const ProvenanceDrawer = ({
 		if(newOpen) {
 			openProvenance(event)
 		} else {
+			// Non-modal dialogs don't return focus on close, so return it to the toggle when it's still inside
+			if(document.activeElement?.closest('[role="dialog"]')) {
+				elem?.querySelector<HTMLElement>(`.${classNames('ProvenanceToggle')}`)?.focus()
+			}
 			closeProvenance(event)
 		}
 	}

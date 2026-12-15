@@ -63,9 +63,10 @@ hgroup.Syw-ModalContentHeader {
 	font-family: inherit;
 	color: var(--syw-color-secondary);
 }
-hgroup.Syw-ModalContentHeader h2 {
-	margin: 0;
+hgroup.Syw-ModalContentHeader h2.Syw-ModalContentHeaderTitle {
+	margin: 0 0 var(--syw-space-3) 0;
 	font-size: var(--syw-text-lg);
+	font-weight: var(--syw-font-weight-bold);
 }
 /* Modal > Close */
 button.Syw-ModalClose {

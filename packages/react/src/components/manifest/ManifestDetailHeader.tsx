@@ -1,6 +1,7 @@
 import { classNames } from 'syw-common/helpers/ui'
 import type { ManifestDetailHeaderProps } from 'syw-common/types/components'
 import Icon from '$src/components/shared/Icon'
+import Toggle from '$src/components/shared/Toggle'
 
 function ManifestDetailHeader({
 	open,
@@ -11,17 +12,8 @@ function ManifestDetailHeader({
 	onToggle,
 	className,
 }: ManifestDetailHeaderProps) {
-	const Element = onToggle ? 'button' : 'div'
-
-	return (
-		<Element
-			{...(onToggle ? { type: 'button', 'aria-expanded': open, onClick: onToggle } : {})}
-			className={classNames(
-				'ManifestDetailHeader',
-				onToggle ? 'ManifestDetailToggle' : null,
-				className,
-			)}
-		>
+	const content = (
+		<>
 			<span
 				className={classNames('ManifestDetailTitle')}
 			>
@@ -53,16 +45,30 @@ function ManifestDetailHeader({
 					{open ? prompt.hide : prompt.show}
 				</span>
 			: null}
-			{onToggle ?
-				<span
-					className={classNames('ManifestDetailToggleIcon')}
-				>
-					<Icon
-						type={open ? 'up' : 'down'}
-					/>
-				</span>
-			: null}
-		</Element>
+		</>
+	)
+
+	return onToggle ? (
+		<Toggle
+			open={!!open}
+			onToggle={onToggle}
+			className={classNames(
+				'ManifestDetailHeader',
+				'ManifestDetailToggle',
+				className,
+			)}
+		>
+			{content}
+		</Toggle>
+	) : (
+		<div
+			className={classNames(
+				'ManifestDetailHeader',
+				className,
+			)}
+		>
+			{content}
+		</div>
 	)
 }
 

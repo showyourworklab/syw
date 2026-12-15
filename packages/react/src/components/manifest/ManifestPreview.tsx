@@ -1,97 +1,87 @@
-import type { KeyboardEvent, RefObject } from 'react'
-import { handleA11yClick, classNames, getManifestPreviewTitle } from 'syw-common/helpers/ui'
+import type { RefObject } from 'react'
+import { classNames, getManifestPreviewTitle } from 'syw-common/helpers/ui'
 import { getDateString } from 'syw-common/helpers/i18n'
 import type { ManifestPreviewProps } from 'syw-common/types/components'
 import { useI18nContext } from '$src/context/i18n'
+// import useMediaQuery from '$src/hooks/useMediaQuery'
 import Badge from '$src/components/shared/Badge'
-import Icon from '$src/components/shared/Icon'
-import ManifestContentTabsToggle from '$src/components/manifest/ManifestContentTabsToggle'
-import useMediaQuery from '$src/hooks/useMediaQuery'
+// import Icon from '$src/components/shared/Icon'
+import Toggle from '$src/components/shared/Toggle'
+// import ManifestContentTabsToggle from '$src/components/manifest/ManifestContentTabsToggle'
 
 interface ReactManifestPreviewProps extends ManifestPreviewProps {
-	previewRef: RefObject<HTMLDivElement> | null
+	previewRef: RefObject<HTMLButtonElement> | null
 }
 
 function ManifestPreview({
 	open,
 	manifest,
-	tabKeys,
+	// tabKeys,
 	onToggle,
 	previewRef
 }: ReactManifestPreviewProps) {
 	const { locale, getText } = useI18nContext()
-	const thumbnailUrl = manifest?.thumbnail
-	const isSm = useMediaQuery('sm')
-
-	const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-		handleA11yClick(event, onToggle)
-	}
+	// const thumbnailUrl = manifest?.thumbnail
+	// const isSm = useMediaQuery('sm')
 
 	return (
 		<div
 			className={classNames('ManifestPreview')}
 		>
-			<div
+			<Toggle
 				ref={previewRef}
-				role='button'
-				tabIndex={0}
-				aria-pressed={open}
+				open={open}
+				onToggle={onToggle}
 				className={classNames('ManifestPreviewToggle')}
-				onClick={onToggle}
-				onKeyDown={onKeyDown}
 			>
-				<div
+				<span
 					className={classNames('ManifestPreviewBadge')}
 				>
 					<Badge
 						type={manifest.type}
 					/>
-				</div>
-				<div
-					className={classNames('ManifestPreviewCells')}
+				</span>
+				<span
+					className={classNames(
+						'ManifestPreviewCell',
+						'ManifestPreviewCell_type'
+					)}
 				>
-					<div
-						className={classNames(
-							'ManifestPreviewCell',
-							'ManifestPreviewCell_issuer'
-						)}
-					>
-						{manifest.type?.key
-							? getText("type", manifest.type?.key)
-							: getManifestPreviewTitle(manifest)
-						}
-					</div>
-					<div
-						className={classNames(
-							'ManifestPreviewCell',
-							'ManifestPreviewCell_time'
-						)}
-					>
-						<span>{getDateString(locale, manifest?.timestamp?.value)}</span>
-					</div>
-					<div
-						className={classNames(
-							'ManifestPreviewCell',
-							'ManifestPreviewCell_thumb',
-						)}
-					>
-						{thumbnailUrl ?
-							<img
-								loading='lazy'
-								src={thumbnailUrl}
-								alt=''
-							/>
-						: <Icon type="missing" />}
-					</div>
-				</div>
-			</div>
-			{!isSm ?
+					{manifest.type?.key
+						? getText("type", manifest.type?.key)
+						: getManifestPreviewTitle(manifest)
+					}
+				</span>
+				<span
+					className={classNames(
+						'ManifestPreviewCell',
+						'ManifestPreviewCell_time'
+					)}
+				>
+					<span>{getDateString(locale, manifest?.timestamp?.value)}</span>
+				</span>
+				{/* <span
+					className={classNames(
+						'ManifestPreviewCell',
+						'ManifestPreviewCell_thumb',
+					)}
+				>
+					{thumbnailUrl ?
+						<img
+							loading='lazy'
+							src={thumbnailUrl}
+							alt=''
+						/>
+					: <Icon type="missing" />}
+				</span> */}
+			</Toggle>
+			{/* {!isSm ?
 				<ManifestContentTabsToggle
 					keys={tabKeys}
 					manifest={manifest}
 					className={classNames('ManifestPreviewTabsToggle')}
 				/>
-			: null}
+			: null} */}
 		</div>
 	)
 }

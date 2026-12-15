@@ -1,0 +1,61 @@
+/* Toggle */
+button.Syw-Toggle {
+	--syw-toggle-text: inherit;
+	--syw-toggle-background: transparent;
+	--syw-toggle-border: transparent;
+	--syw-toggle-divider: var(--syw-color-tertiary);
+	--syw-toggle-text-hover: var(--syw-color-quinary);
+	--syw-toggle-background-hover: var(--syw-toggle-background);
+	--syw-toggle-border-hover: var(--syw-toggle-border);
+	--syw-toggle-divider-hover: var(--syw-toggle-divider);
+	--syw-toggle-caret-size: calc(1lh + var(--syw-space-2) * 2);
+	display: grid;
+	grid-template-columns: auto 1fr auto;
+	align-items: center;
+	text-align: left;
+	user-select: none;
+	color: var(--syw-toggle-text);
+	background-color: var(--syw-toggle-background);
+	border-color: var(--syw-toggle-border);
+	transition: all 200ms ease;
+}
+button.Syw-Toggle:hover {
+	color: var(--syw-toggle-text-hover);
+	background-color: var(--syw-toggle-background-hover);
+	border-color: var(--syw-toggle-border-hover);
+}
+button.Syw-Toggle:disabled {
+	cursor: default;
+}
+/* Toggle > Icon */
+.Syw-ToggleIcon {
+	grid-column: 1;
+}
+/* Toggle > Label */
+.Syw-ToggleLabel {
+	grid-column: 2;
+	min-width: 0;
+	padding: 0 var(--syw-space-2);
+}
+/* Toggle > Caret */
+.Syw-ToggleCaret {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	grid-column: 3;
+	align-self: stretch;
+	width: var(--syw-toggle-caret-size);
+	min-height: var(--syw-toggle-caret-size);
+	margin-left: var(--syw-space-1);
+	border-left-width: 1px;
+	border-left-style: solid;
+	border-left-color: var(--syw-toggle-divider);
+	transition: border-color 200ms ease;
+}
+button.Syw-Toggle:hover .Syw-ToggleCaret {
+	border-left-color: var(--syw-toggle-divider-hover);
+}
+.Syw-ToggleCaretIcon {
+	width: var(--syw-space-4);
+	height: var(--syw-space-4);
+}

@@ -2,6 +2,7 @@
 	import { Dialog } from '@ark-ui/svelte/dialog'
 	import { classNames, createOpenChangeEvents } from 'syw-common/helpers/ui'
 	import type { ModalProps } from 'syw-common/types/components'
+	import { getI18nContext } from '$lib/store/i18n.js'
 	import Icon from '$lib/components/shared/Icon.svelte'
 
 	let {
@@ -12,6 +13,8 @@
 		className,
 		children
 	}: ModalProps = $props()
+
+	const { locale, getText } = getI18nContext()
 
 	// Ark's onOpenChange has no DOM event, so remember the one that caused the change
 	const openChangeEvents = createOpenChangeEvents()
@@ -51,7 +54,9 @@
 						class={classNames('ModalContentHeader')}
 					>
 						{#if title}
-							<Dialog.Title>
+							<Dialog.Title
+								class={classNames('ModalContentHeaderTitle')}
+							>
 								{title}
 							</Dialog.Title>
 						{/if}
@@ -67,6 +72,7 @@
 				{@render children?.()}
 			</div>
 			<Dialog.CloseTrigger
+				aria-label={getText($locale, 'close')}
 				class={classNames('ModalClose')}
 			>
 				<Icon

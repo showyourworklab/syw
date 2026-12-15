@@ -6,28 +6,27 @@
 	background-color: var(--syw-color-primary);
 	color: var(--syw-color-secondary);
 	position: relative;
-	overflow: hidden;
 	opacity: 0;
 	transition: all 200ms ease;
 }
 .Syw-App_active .Syw-ManifestPreview {
 	opacity: 1;
 }
-.Syw-App_active .Syw-ManifestPreviewToggle:hover,
 .Syw-App_active .Syw-Manifest_open .Syw-ManifestPreview {
 	color: var(--syw-color-primary);
 	background-color: var(--syw-color-secondary);
 }
 /* Manifest > Preview > Toggle */
-.Syw-ManifestPreviewToggle {
+button.Syw-ManifestPreviewToggle {
+	--syw-toggle-background-hover: var(--syw-color-secondary);
+	--syw-toggle-caret-size: var(--syw-size-manifest-preview-height);
+	width: 100%;
 	height: 100%;
-	cursor: pointer;
-	user-select: none;
-	transition: all 200ms ease;
-	padding: var(--syw-space-1) var(--syw-space-1) var(--syw-space-1) var(--syw-size-manifest-preview-indent);
+	padding-left: var(--syw-size-manifest-preview-indent);
+	border-radius: inherit;
 }
-.Syw-ManifestPreviewToggle:hover * {
-	color: var(--syw-color-quinary);
+button.Syw-ManifestPreviewToggle:hover * {
+	color: var(--syw-toggle-text-hover);
 }
 /* Manifest > Preview > Badge */
 .Syw-ManifestPreviewBadge {
@@ -36,7 +35,7 @@
 	left: var(--syw-space-2);
 }
 /* Manifest > Preview > Cells */
-.Syw-ManifestPreviewCells {
+button.Syw-ManifestPreviewToggle .Syw-ToggleLabel {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -51,7 +50,7 @@
 	/* user-select: text; */
 	user-select: none;
 }
-.Syw-ManifestPreviewCell_issuer {
+.Syw-ManifestPreviewCell_type {
 	/* margin-left: var(--syw-space-1); */
 }
 .Syw-ManifestPreviewCell_time {
@@ -62,11 +61,19 @@
 		display: none;
 	}
 }
-.Syw-Manifest_open .Syw-ManifestPreviewCell_time {
+/* .Syw-Manifest_open .Syw-ManifestPreviewCell_time {
 	opacity: 0;
+} */
+/* Manifest > Preview > Caret */
+button.Syw-ManifestPreviewToggle .Syw-ToggleCaret {
+	margin-left: var(--syw-space-4);
+}
+button.Syw-ManifestPreviewToggle .Syw-ToggleCaretIcon {
+	width: var(--syw-space-5);
+	height: var(--syw-space-5);
 }
 /* Manifest > Preview > Cells > Thumbnail */
-.Syw-ManifestPreviewCell_thumb {
+/* .Syw-ManifestPreviewCell_thumb {
 	width: 45px;
 	height: 45px;
 	margin-left: var(--syw-space-2);
@@ -82,7 +89,6 @@
 	border-color: var(--syw-color-tertiary);
 }
 .Syw-ManifestPreview:hover .Syw-ManifestPreviewCell_thumb {
-	/* border-color: var(--syw-color-secondary); */
 	border-color: transparent;
 }
 .Syw-ManifestPreviewCell_thumb_hover,
@@ -104,7 +110,6 @@
 	color: var(--syw-color-secondary) !important;
 }
 .Syw-Manifest_open .Syw-ManifestPreviewCell_thumb {
-	/* transform: translateX(calc(100% + var(--syw-space-2))); */
 	transition: margin 50ms ease;
 	margin-right: calc(-45px - var(--syw-space-1));
-}
+} */

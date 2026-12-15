@@ -3,6 +3,7 @@ import { Drawer as ArkDrawer } from '@ark-ui/react/drawer'
 import type { DrawerRootProps } from '@ark-ui/react/drawer'
 import { classNames, createOpenChangeEvents } from 'syw-common/helpers/ui'
 import type { DrawerProps } from 'syw-common/types/components'
+import { useI18nContext } from '$src/context/i18n'
 import Icon from '$src/components/shared/Icon'
 
 const Drawer = ({
@@ -14,6 +15,8 @@ const Drawer = ({
 	children,
 	className
 }: DrawerProps) => {
+	const { getText } = useI18nContext()
+
 	// Ark's onOpenChange has no DOM event, so remember the one that caused the change
 	const openChangeEvents = useMemo(createOpenChangeEvents, [])
 	const handleOpenChange = (event: { open: boolean }) => {
@@ -71,7 +74,9 @@ const Drawer = ({
 									className={classNames('DrawerContentHeader')}
 								>
 									{title ?
-										<ArkDrawer.Title>
+										<ArkDrawer.Title
+											className={classNames('DrawerContentHeaderTitle')}
+										>
 											{title}
 										</ArkDrawer.Title>
 									: null}
@@ -87,6 +92,7 @@ const Drawer = ({
 							{children}
 						</div>
 						<ArkDrawer.CloseTrigger
+							aria-label={getText('close') ?? undefined}
 							className={classNames('DrawerClose')}
 						>
 							<Icon

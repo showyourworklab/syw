@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { Drawer as ArkDrawer } from '@ark-ui/svelte/drawer'
 	import { classNames, createOpenChangeEvents } from 'syw-common/helpers/ui'
+	import { getI18nContext } from '$lib/store/i18n.js'
 	import Icon from '$lib/components/shared/Icon.svelte'
 
 	let {
@@ -12,6 +13,8 @@
 		className,
 		children
 	} = $props()
+
+	const { locale, getText } = getI18nContext()
 
 	let swipeDirection = $derived.by(() => {
 		let safeSwipeDirection = direction
@@ -68,7 +71,9 @@
 						class={classNames('DrawerContentHeader')}
 					>
 						{#if title}
-							<ArkDrawer.Title>
+							<ArkDrawer.Title
+								class={classNames('DrawerContentHeaderTitle')}
+							>
 								{title}
 							</ArkDrawer.Title>
 						{/if}
@@ -84,6 +89,7 @@
 				{@render children?.()}
 			</div>
 			<ArkDrawer.CloseTrigger
+				aria-label={getText($locale, 'close')}
 				class={classNames('DrawerClose')}
 			>
 				<Icon

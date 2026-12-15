@@ -22,6 +22,7 @@
 	<a
 		href={verifyUrl}
 		target='_blank'
+		rel='noopener noreferrer'
 	>
 		{VERIFY_BASE_URL}
 	</a>
